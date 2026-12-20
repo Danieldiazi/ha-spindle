@@ -46,19 +46,29 @@
   "entity": {
     "sensor": {
       "plays": {
-        "name": "Reproducciones ({period})"
+        "name": "Reproducciones ({period})",
+        "unit_of_measurement": "reproducciones"
       },
       "seconds": {
         "name": "Tiempo escuchado ({period})"
       },
       "artists": {
-        "name": "Artistas distintos ({period})"
+        "name": "Artistas distintos ({period})",
+        "unit_of_measurement": "artistas"
       },
       "albums": {
-        "name": "Álbumes distintos ({period})"
+        "name": "Álbumes distintos ({period})",
+        "unit_of_measurement": "álbumes"
       },
       "last_track": {
         "name": "Última canción"
+      },
+      "tracks": {
+        "name": "Canciones distintas ({period})",
+        "unit_of_measurement": "canciones"
+      },
+      "last_played_at": {
+        "name": "Última escucha"
       }
     }
   }

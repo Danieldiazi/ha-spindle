@@ -6,7 +6,6 @@ import logging
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .api import Play, SpindleApiClient, SpindleApiError, SpindleAuthError, Totals
@@ -35,7 +34,7 @@ class SpindleCoordinator(DataUpdateCoordinator[dict[str, Snapshot]]):
             try:
                 return await method(*args)
             except SpindleAuthError as err:
-                raise ConfigEntryAuthFailed("Spindle rejected the credentials") from err
+                raise UpdateFailed("Spindle rejected the configured read token") from err
             except SpindleApiError as err:
                 return err
 

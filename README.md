@@ -1,22 +1,45 @@
-# Spindle for Home Assistant · 0.1.0
+# Spindle for Home Assistant
 
-## Prueba de la fase 1
+[Español](#español) · [English](#english)
 
-1. Descomprime el ZIP y copia la carpeta `custom_components/spindle` dentro del directorio de configuración de Home Assistant, conservando la ruta `custom_components/spindle/manifest.json`.
-2. Reinicia Home Assistant. En Ajustes → Dispositivos y servicios → Añadir integración, busca Spindle.
-3. Introduce `http://<HOST-SPINDLE>:3590`, sustituyendo el marcador por el host accesible desde HA. Deja vacío el token si tu servidor permite lecturas anónimas.
-4. Selecciona «Solo el usuario por defecto» para una primera prueba. También puedes seleccionar varias cuentas o autorizar a todas las actuales y futuras.
-5. Comprueba que hay un dispositivo por usuario elegido y nueve sensores por dispositivo. Compara los totales de siete y treinta días con la web de Spindle. Reproduce una canción y espera al siguiente sondeo (cinco minutos). Abre los atributos de «Última canción» y comprueba el identificador de pista y la hora UTC.
-6. Si una cuenta nunca ha escuchado música, «Última canción» aparecerá sin valor. Un fallo de conexión con un recurso deja sus sensores no disponibles. Una cuenta retirada del servidor deja de consultarse.
+## Español
 
-Los rangos muestran reproducciones, duración, artistas y álbumes distintos. La duración usa segundos nativos y sugiere horas con un decimal. Los agregados de ventanas móviles conservan el historial normal de estados. Un total semanal no permite reconstruir la escucha de cada día.
+### Instalación y configuración
 
-La selección por defecto conserva la cuenta autorizada durante el alta. Un cambio posterior del usuario por defecto del servidor no habilita otra cuenta sin consentimiento. En modo «Todos», las nuevas cuentas aparecen durante el siguiente sondeo. Las opciones de edición, reautenticación y los eventos corresponden a la siguiente fase.
+1. Desde la página del repositorio, selecciona **Code → Download ZIP** o clona el proyecto. Copia la carpeta `custom_components/spindle` al directorio de configuración de Home Assistant, conservando la ruta `custom_components/spindle/manifest.json`.
+2. Reinicia Home Assistant. Abre **Ajustes → Dispositivos y servicios → Añadir integración → Spindle**.
+3. Introduce `http://<HOST-SPINDLE>:3590` sustituyendo el marcador por el host accesible desde HA. Deja vacío el token para acceso anónimo. Si el servidor ya exige autenticación, introduce el token de lectura durante el alta. La edición posterior del token llegará en la fase 2. Si el servidor rechaza las credenciales, las entidades dejan de estar disponibles.
+4. Elige el usuario por defecto, varias cuentas concretas o todos los usuarios actuales y futuros. El primer modo guarda la cuenta autorizada durante el alta. El modo «Todos» incorpora cuentas nuevas en el siguiente sondeo. HA registra en su historial qué escucha cada usuario elegido y cuándo.
 
-## Phase 1 installation
+### Sensores y comprobación
 
-Copy `custom_components/spindle` to the Home Assistant configuration directory and restart. Add Spindle under Settings → Devices & services. Enter `http://<HOST-SPINDLE>:3590` with the actual hostname and optionally a read token. Choose the default user, selected users or all current and future users. Expect four sensors per period (7d and 30d) and one last-track sensor per user. Polling interval is five minutes.
+Cada usuario tiene **10 sensores activos y 2 desactivados**. Para cada rango (`7d` y `30d`) se muestran reproducciones, tiempo escuchado, artistas distintos y álbumes distintos. «Canciones distintas» es un sensor adicional por rango que puedes habilitar en la página del dispositivo. «Última canción» muestra artista y título con los atributos `track_id`, `title`, `artist`, `album` y `played_at`. «Última escucha» es una marca de tiempo UTC que Home Assistant presenta en la hora local.
 
-## Developer tests
+La duración se recibe en segundos y se muestra por defecto en horas con un decimal. Los totales móviles usan `measurement` para conservar mínimos, máximos y medias del valor de la ventana. Una media semanal de 42 significa que el contador de siete días marcó 42 de media durante el intervalo del gráfico. Para saber cuántas escuchas hubo un día concreto se necesitan datos diarios.
 
-Use a Linux environment and a Python version supported by the Home Assistant release under test. Install `pytest-homeassistant-custom-component` in a fresh virtual environment, then run `python -m pytest` from the directory containing this file. Test data are synthetic.
+Compara los valores con los de Spindle para el mismo usuario y rango. Reproduce una canción y espera al siguiente sondeo (cada cinco minutos). Una cuenta sin escuchas tendrá ambos sensores de última escucha sin valor. Si desaparece una cuenta, sus entidades pasarán a no disponibles.
+
+### Pruebas
+
+En Linux con una versión de Python compatible con el Home Assistant que quieras probar, crea un entorno virtual, instala `pytest-homeassistant-custom-component` y ejecuta `python -m pytest` en la raíz del proyecto. Las pruebas utilizan datos ficticios.
+
+## English
+
+### Installation and configuration
+
+1. On the repository page, select **Code → Download ZIP** or clone the project. Copy `custom_components/spindle` into the Home Assistant configuration directory, preserving the path `custom_components/spindle/manifest.json`.
+2. Restart Home Assistant. Open **Settings → Devices & services → Add integration → Spindle**.
+3. Enter `http://<HOST-SPINDLE>:3590` with a hostname reachable from HA. Leave the token blank for anonymous access. If the server already requires authentication, enter the read token during setup. Updating the token after setup is planned for phase 2. Rejected credentials make entities unavailable.
+4. Choose the default user, specific accounts, or all current and future users. The first mode remembers the account authorized at setup. All-users mode adds new accounts on the next poll. HA records what each selected user listens to and when.
+
+### Sensors and verification
+
+Each user has **10 enabled and 2 disabled sensors**. Each period (`7d` and `30d`) shows plays, listening time, distinct artists and distinct albums. An additional distinct-tracks sensor per period can be enabled on the device page. Last track shows the artist and title and exposes `track_id`, `title`, `artist`, `album` and `played_at`. Last listen is a UTC timestamp displayed in local time by Home Assistant.
+
+Duration arrives in seconds and displays in hours with one decimal place by default. Rolling totals use `measurement` to retain the minimum, maximum and mean of the window value. A mean of 42 for the seven-day plays sensor means the seven-day counter averaged 42 during the chart interval. Counting plays on a specific day requires daily data.
+
+Compare values against Spindle for the same user and period. Play a track and wait for the next five-minute poll. Both last-listen sensors are unknown for accounts without any plays. When an account disappears, its entities become unavailable.
+
+### Tests
+
+On Linux with a Python version supported by the Home Assistant release under test, create a virtual environment, install `pytest-homeassistant-custom-component` and run `python -m pytest` from the repository root. Tests use synthetic data.

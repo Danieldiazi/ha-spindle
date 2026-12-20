@@ -1,11 +1,14 @@
 {
   "domain": "spindle",
   "name": "Spindle",
-  "codeowners": ["@Danieldiazi"],
+  "codeowners": [
+    "@Danieldiazi"
+  ],
   "config_flow": true,
   "documentation": "https://github.com/Danieldiazi/ha-spindle",
   "integration_type": "hub",
   "iot_class": "local_polling",
   "requirements": [],
-  "version": "0.1.0"
+  "version": "0.1.1",
+  "issue_tracker": "https://github.com/Danieldiazi/ha-spindle/issues"
 }

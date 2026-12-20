@@ -35,6 +35,7 @@ class Totals:
     seconds: float | None
     artists: int | None
     albums: int | None
+    tracks: int | None = None
 
 
 @dataclass(frozen=True)
@@ -51,7 +52,7 @@ def field(row: dict, key: str, kind: type) -> Any:
     if type(value) is kind or (kind is float and type(value) is int):
         if kind is str or (value >= 0 and math.isfinite(value)):
             return value
-    _LOGGER.warning("Missing or invalid Spindle field %s", key)
+    _LOGGER.debug("Missing or invalid Spindle field %s", key)
     return None
 
 
@@ -92,7 +93,8 @@ class SpindleApiClient:
             raise SpindleApiError("Invalid totals response")
         seconds = field(row, "seconds", float)
         return Totals(field(row, "plays", int), round(seconds, 3) if seconds is not None else None,
-                      field(row, "distinctArtists", int), field(row, "distinctAlbums", int))
+                      field(row, "distinctArtists", int), field(row, "distinctAlbums", int),
+                      field(row, "distinctTracks", int))
 
     async def last_play(self, user: str) -> Play | None:
         rows = await self._get("recent", user=user)
@@ -105,7 +107,7 @@ class SpindleApiClient:
         try:
             when = datetime.fromtimestamp(stamp, UTC) if stamp is not None else None
         except (OSError, OverflowError, ValueError):
-            _LOGGER.warning("Invalid Spindle timestamp")
+            _LOGGER.debug("Invalid Spindle timestamp")
             when = None
         return Play(field(row, "id", str), field(row, "title", str), field(row, "artist", str),
                     field(row, "album", str), when)

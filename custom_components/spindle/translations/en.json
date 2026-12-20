@@ -46,19 +46,29 @@
   "entity": {
     "sensor": {
       "plays": {
-        "name": "Plays ({period})"
+        "name": "Plays ({period})",
+        "unit_of_measurement": "plays"
       },
       "seconds": {
         "name": "Listening time ({period})"
       },
       "artists": {
-        "name": "Distinct artists ({period})"
+        "name": "Distinct artists ({period})",
+        "unit_of_measurement": "artists"
       },
       "albums": {
-        "name": "Distinct albums ({period})"
+        "name": "Distinct albums ({period})",
+        "unit_of_measurement": "albums"
       },
       "last_track": {
         "name": "Last track"
+      },
+      "tracks": {
+        "name": "Distinct tracks ({period})",
+        "unit_of_measurement": "tracks"
+      },
+      "last_played_at": {
+        "name": "Last listen"
       }
     }
   }

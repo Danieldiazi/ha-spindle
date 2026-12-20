@@ -55,7 +55,7 @@ async def test_totals_and_recent():
           "playedAt": 1767600000}],
         [], {"plays": False, "seconds": 0, "distinctArtists": 0},
     ]):
-        assert await client.totals("alice", "7d") == Totals(42, 9876.543, 31, 29)
+        assert await client.totals("alice", "7d") == Totals(42, 9876.543, 31, 29, 35)
         play = await client.last_play("alice")
         assert play.track_id == "abc"
         assert play.played_at.timestamp() == 1767600000
@@ -84,4 +84,14 @@ async def test_poll_scope_and_failures(hass):
     assert all(call.args[0] != "admin" for call in api.totals.await_args_list + api.last_play.await_args_list)
     api.totals.side_effect = SpindleConnectionError
     with pytest.raises(UpdateFailed):
+        await coordinator._async_update_data()
+
+
+async def test_rejected_token_marks_update_failed(hass):
+    entry = MockConfigEntry(domain="spindle", data={"mode": "all"})
+    entry.add_to_hass(hass)
+    api = AsyncMock(spec=SpindleApiClient)
+    api.users.side_effect = SpindleAuthError
+    coordinator = SpindleCoordinator(hass, entry, api)
+    with pytest.raises(UpdateFailed, match="read token"):
         await coordinator._async_update_data()

@@ -1,5 +1,7 @@
 """Spindle listening statistics."""
-from homeassistant.components.sensor import SensorDeviceClass, SensorEntity
+from datetime import datetime
+
+from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
 from homeassistant.const import UnitOfTime
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.device_registry import DeviceInfo
@@ -21,8 +23,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: SpindleEntry, async_add_
         new = set(coordinator.data).difference(known)
         for name in sorted(new):
             entities = [SpindleSensor(entry, name, key, period) for period in RANGES
-                        for key in ("plays", "seconds", "artists", "albums")]
+                        for key in ("plays", "seconds", "artists", "albums", "tracks")]
             entities.append(SpindleSensor(entry, name, "last_track"))
+            entities.append(SpindleSensor(entry, name, "last_played_at"))
             async_add_entities(entities)
         known.update(new)
 
@@ -43,9 +46,16 @@ class SpindleSensor(CoordinatorEntity, SensorEntity):
         self._attr_unique_id = f"{identity}:{period or 'current'}:{key}"
         self._attr_translation_key = key
         if period:
+            self._attr_state_class = (
+                SensorStateClass.TOTAL_INCREASING if period == "all" else SensorStateClass.MEASUREMENT
+            )
             self._attr_translation_placeholders = {"period": period}
         self._attr_device_info = DeviceInfo(identifiers={(DOMAIN, identity)}, name=f"Spindle – {user}",
                                             manufacturer="Spindle", configuration_url=entry.data["url"])
+        if key == "tracks":
+            self._attr_entity_registry_enabled_default = False
+        if key == "last_played_at":
+            self._attr_device_class = SensorDeviceClass.TIMESTAMP
         if key == "seconds":
             self._attr_device_class = SensorDeviceClass.DURATION
             self._attr_native_unit_of_measurement = UnitOfTime.SECONDS
@@ -59,13 +69,15 @@ class SpindleSensor(CoordinatorEntity, SensorEntity):
                     (self.period in snapshot.totals if self.period else snapshot.recent_ok))
 
     @property
-    def native_value(self) -> str | int | float | None:
+    def native_value(self) -> str | int | float | datetime | None:
         snapshot = self.coordinator.data.get(self.user)
         if not snapshot:
             return None
         if self.period:
             return getattr(snapshot.totals.get(self.period), self.key, None)
         play = snapshot.last
+        if self.key == "last_played_at":
+            return play.played_at if play else None
         if not play or not play.title:
             return None
         return (f"{play.artist} – {play.title}" if play.artist else play.title)[:255]
@@ -73,7 +85,7 @@ class SpindleSensor(CoordinatorEntity, SensorEntity):
     @property
     def extra_state_attributes(self) -> dict | None:
         snapshot = self.coordinator.data.get(self.user)
-        if self.period or not snapshot or not (play := snapshot.last):
+        if self.key != "last_track" or not snapshot or not (play := snapshot.last):
             return None
         return {"track_id": play.track_id, "title": play.title, "artist": play.artist,
                 "album": play.album, "played_at": play.played_at.isoformat() if play.played_at else None}
