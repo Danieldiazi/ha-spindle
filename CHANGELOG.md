@@ -1,0 +1,16 @@
+# Changelog
+
+## Unreleased
+
+- Add a record icon for Home Assistant and HACS.
+- Run pytest, hassfest and HACS validation on pushes and pull requests. Publish new versions after successful checks on the main branch.
+
+## [0.1.2](https://github.com/Danieldiazi/ha-spindle/releases/tag/v0.1.2) · 2026-12-20
+
+- Correct manifest key order for hassfest.
+- Document how a change of system language can affect long-term statistics for translated counter units.
+
+## [0.1.1](https://github.com/Danieldiazi/ha-spindle/releases/tag/v0.1.1) · 2026-12-20
+
+- First HACS release with an installable archive. Read listening totals and recent plays for authorized users.
+- Add a last-listen timestamp, optional distinct-track sensors and long-term statistics for rolling counts and durations.
