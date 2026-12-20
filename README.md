@@ -6,7 +6,11 @@
 
 ### Instalación y configuración
 
-1. Desde la página del repositorio, selecciona **Code → Download ZIP** o clona el proyecto. Copia la carpeta `custom_components/spindle` al directorio de configuración de Home Assistant, conservando la ruta `custom_components/spindle/manifest.json`.
+**Con HACS (recomendado).** En HACS, abre el menú de tres puntos → **Repositorios personalizados**. Añade `https://github.com/Danieldiazi/ha-spindle` con el tipo **Integración**, busca **Spindle** y descarga la versión publicada. Continúa en el paso 2.
+
+**Instalación manual con la release.** Descarga `spindle.zip` desde [Releases](https://github.com/Danieldiazi/ha-spindle/releases/latest) y extrae su contenido en `custom_components/spindle/`. Continúa en el paso 2.
+
+1. Como alternativa, desde la página del repositorio, selecciona **Code → Download ZIP** o clona el proyecto. Copia la carpeta `custom_components/spindle` al directorio de configuración de Home Assistant, conservando la ruta `custom_components/spindle/manifest.json`.
 2. Reinicia Home Assistant. Abre **Ajustes → Dispositivos y servicios → Añadir integración → Spindle**.
 3. Introduce `http://<HOST-SPINDLE>:3590` sustituyendo el marcador por el host accesible desde HA. Deja vacío el token para acceso anónimo. Si el servidor ya exige autenticación, introduce el token de lectura durante el alta. La edición posterior del token llegará en la fase 2. Si el servidor rechaza las credenciales, las entidades dejan de estar disponibles.
 4. Elige el usuario por defecto, varias cuentas concretas o todos los usuarios actuales y futuros. El primer modo guarda la cuenta autorizada durante el alta. El modo «Todos» incorpora cuentas nuevas en el siguiente sondeo. HA registra en su historial qué escucha cada usuario elegido y cuándo.
@@ -27,7 +31,11 @@ En Linux con una versión de Python compatible con el Home Assistant que quieras
 
 ### Installation and configuration
 
-1. On the repository page, select **Code → Download ZIP** or clone the project. Copy `custom_components/spindle` into the Home Assistant configuration directory, preserving the path `custom_components/spindle/manifest.json`.
+**With HACS (recommended).** In HACS, open the three-dot menu → **Custom repositories**. Add `https://github.com/Danieldiazi/ha-spindle` as type **Integration**, find **Spindle**, and download the published version. Continue at step 2.
+
+**Manual release installation.** Download `spindle.zip` from [Releases](https://github.com/Danieldiazi/ha-spindle/releases/latest) and extract it into `custom_components/spindle/`. Continue at step 2.
+
+1. Alternatively, on the repository page, select **Code → Download ZIP** or clone the project. Copy `custom_components/spindle` into the Home Assistant configuration directory, preserving the path `custom_components/spindle/manifest.json`.
 2. Restart Home Assistant. Open **Settings → Devices & services → Add integration → Spindle**.
 3. Enter `http://<HOST-SPINDLE>:3590` with a hostname reachable from HA. Leave the token blank for anonymous access. If the server already requires authentication, enter the read token during setup. Updating the token after setup is planned for phase 2. Rejected credentials make entities unavailable.
 4. Choose the default user, specific accounts, or all current and future users. The first mode remembers the account authorized at setup. All-users mode adds new accounts on the next poll. HA records what each selected user listens to and when.
