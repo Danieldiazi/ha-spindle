@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add an example dashboard built with native cards and apexcharts-card (phase 4, #16).
+
 ## [0.4.1](https://github.com/Danieldiazi/ha-spindle/releases/tag/v0.4.1) · 2026-12-20
 
 - Fix: plays detected by the first poll after a restart now also trigger the "New play" event entity, not only the `spindle_new_play` bus event.
