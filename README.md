@@ -4,6 +4,14 @@
 
 ## Español
 
+Spindle es el servidor de estadísticas de escucha de [Navidrome](https://www.navidrome.org/). Esta integración trae esas estadísticas a Home Assistant, solo en modo lectura, para cada usuario que elijas.
+
+**Para qué sirve:**
+
+- Un panel de música en casa: qué suena, lo más escuchado de la semana y del mes, a qué horas escuchas.
+- Automatizaciones: encender una luz ambiente cuando empieza una sesión, avisar al llegar a una racha de días o registrar cada canción nueva con el evento `spindle_new_play`.
+- Historial a largo plazo: escuchas diarias y tiempo escuchado en las estadísticas de Home Assistant, y las sesiones en el calendario.
+
 ### Capturas
 
 Datos ficticios generados con [`tools/demo_spindle.py`](tools/demo_spindle.py), un servidor Spindle de prueba con usuarios, artistas, canciones y carátulas inventados.
@@ -14,12 +22,14 @@ Datos ficticios generados con [`tools/demo_spindle.py`](tools/demo_spindle.py), 
 |---|---|
 | ![Paso «Elegir usuarios» del alta, con el aviso de que el historial de cada usuario elegido se guarda en Home Assistant](docs/images/setup.png) | ![Lista de sensores del dispositivo de un usuario](docs/images/sensors.png) |
 
+![Calendario de Home Assistant con las sesiones de escucha de dos usuarios en diciembre](docs/images/calendar.png)
+
 ### Requisitos
 
 | Para | Necesitas |
 |---|---|
 | La integración | Home Assistant **2026.2 o superior** (probada con 2026.2 y 2026.12; el icono propio se ve desde 2026.3). Un servidor [Spindle](https://github.com/xmorose/spindle) accesible desde Home Assistant y, si su web tiene contraseña, un `SPINDLE_READ_TOKEN`. No necesita ninguna tarjeta ni dependencia adicional. |
-| El dashboard de ejemplo | ha-spindle **0.5.0 o superior** (por las carátulas) y la tarjeta [apexcharts-card](https://github.com/RomRider/apexcharts-card) (HACS / Marketplace, probada con la v3.2.0) para los dos gráficos de barras. El resto son tarjetas nativas; **no hace falta Mushroom**. |
+| El dashboard de ejemplo | ha-spindle **0.6.0 o superior** (por las carátulas, «hoy» y la racha) y la tarjeta [apexcharts-card](https://github.com/RomRider/apexcharts-card) (HACS / Marketplace, probada con la v3.2.0) para los dos gráficos de barras. El resto son tarjetas nativas; **no hace falta Mushroom**. |
 
 ### Instalación y configuración
 
@@ -64,9 +74,9 @@ Al guardar, la integración se recarga sola.
 
 ### Sensores y comprobación
 
-Con los rangos por defecto, cada usuario tiene **19 sensores activos y 2 desactivados**, además del sensor binario «Escuchando ahora» y la entidad de evento «Nueva escucha». Para cada rango activado (por defecto `7d` y `30d`) se muestran reproducciones, tiempo escuchado, artistas distintos, álbumes distintos el artista, la canción y el álbum más escuchados, y la hora punta. «Canciones distintas» es un sensor adicional por rango que puedes habilitar en la página del dispositivo. «Última canción» muestra artista y título con los atributos `track_id`, `title`, `artist`, `album` y `played_at`. «Última escucha» es una marca de tiempo UTC que Home Assistant presenta en la hora local.
+Con los rangos por defecto, cada usuario tiene **22 sensores activos y 2 desactivados**, además del sensor binario «Escuchando ahora», la entidad de evento «Nueva escucha» y el calendario «Sesiones de escucha». Para cada rango activado (por defecto `7d` y `30d`) se muestran reproducciones, tiempo escuchado, artistas distintos, álbumes distintos el artista, la canción y el álbum más escuchados, y la hora punta. «Canciones distintas» es un sensor adicional por rango que puedes habilitar en la página del dispositivo. «Última canción» muestra artista y título con los atributos `track_id`, `title`, `artist`, `album` y `played_at`. «Última escucha» es una marca de tiempo UTC que Home Assistant presenta en la hora local.
 
-La duración se recibe en segundos y se muestra por defecto en horas con un decimal. Los totales móviles usan `measurement` para conservar mínimos, máximos y medias del valor de la ventana. Una media semanal de 42 significa que el contador de siete días marcó 42 de media durante el intervalo del gráfico. Para saber cuántas escuchas hubo un día concreto se necesitan datos diarios.
+La duración se recibe en segundos y se muestra por defecto en horas con un decimal. Los totales móviles usan `measurement` para conservar mínimos, máximos y medias del valor de la ventana. Una media semanal de 42 significa que el contador de siete días marcó 42 de media durante el intervalo del gráfico. Para saber cuántas escuchas hubo un día concreto, usa «Reproducciones (hoy)» (ver abajo).
 
 **Idioma y estadísticas.** Los sensores de recuento usan unidades traducidas según el idioma general configurado en Home Assistant. Cambiar solo el idioma de tu perfil no modifica esas unidades. Si cambias el idioma general, una unidad como `reproducciones` puede pasar a `plays` y Home Assistant puede avisar de un cambio de unidad en las estadísticas a largo plazo. Revisa el sensor en **Herramientas para desarrolladores → Estadísticas**. Si únicamente ha cambiado el texto de la unidad, los valores numéricos representan el mismo recuento.
 
@@ -95,12 +105,24 @@ El artista más escuchado cuenta cada artista por separado: una canción «A fea
 |---|---|
 | `hourly_plays` | 24 enteros; el índice 0 son las 00:00 en la hora local de Home Assistant. Listo para un gráfico de barras de ApexCharts con `data_generator`. |
 | `weekday_plays` | 7 enteros, de lunes a domingo. |
+| `weekday_hourly_plays` | 7 listas de 24 enteros: escuchas por día de la semana (de lunes a domingo) y hora local. Sirve para dibujar un mapa de calor día × hora. |
 
 Spindle agrupa las escuchas con el desfase horario actual de Home Assistant. Si el rango incluye un cambio de hora (marzo u octubre), las escuchas anteriores al cambio quedan desplazadas una hora.
 
 #### Sesiones (7d)
 
 Número de sesiones de escucha de los últimos 7 días, tal como las calcula Spindle. Atributos: `average_minutes` (duración media) y `last_session` (`started_at`, `ended_at`, `tracks`, `minutes`), que no se guarda en el historial.
+
+#### Hoy y racha
+
+- **Reproducciones (hoy)** y **Tiempo escuchado (hoy)**: escuchas desde la medianoche local; vuelven a 0 cada día. Usan `total_increasing`, así que en una tarjeta de estadísticas con «Cambio» por día obtienes un gráfico de barras de escuchas diarias.
+- **Racha de escucha**: días seguidos con al menos una escucha, en hora local. Mientras hoy aún no hayas escuchado nada, la racha cuenta hasta ayer y no se rompe hasta que pasa el día entero sin música. El atributo `listened_today` indica si hoy ya hay escuchas. Se calcula con el último año, así que no pasa de 365.
+
+Los tres salen de una sola petición diaria por usuario a `/api/timeseries` de Spindle.
+
+#### Calendario de sesiones
+
+Cada usuario tiene un calendario de solo lectura con sus sesiones de escucha, que puedes ver en el panel **Calendario** de Home Assistant. Cada evento lleva como título los artistas más escuchados de la sesión (por ejemplo «Artista A, Artista B +2») y como descripción la lista de canciones. El calendario está encendido mientras hay una sesión en curso, con el mismo umbral que «Escuchando ahora», así que sirve también como disparador de automatizaciones. Spindle da la hora de inicio de la última canción; el final del evento suma su duración.
 
 #### Escuchando ahora
 
@@ -153,6 +175,19 @@ Compara los valores con los de Spindle para el mismo usuario y rango. Reproduce 
 
 [`examples/dashboard-musica.yaml`](examples/dashboard-musica.yaml) es un dashboard completo para un usuario (ver [Requisitos](#requisitos)) hecho con tarjetas nativas y [apexcharts-card](https://github.com/RomRider/apexcharts-card): última escucha con su portada y «Escuchando ahora», resúmenes de 7 y 30 días, top 5 de artistas, canciones y álbumes con miniaturas, escuchas por hora y por día de la semana, y evolución con estadísticas a largo plazo. Sustituye `alice` por tu usuario y pégalo en el editor de configuración en bruto de un dashboard nuevo. Los entity_id del ejemplo están en español; si tu Home Assistant creó las entidades en otro idioma, ajústalos.
 
+### Limitaciones conocidas
+
+- Spindle no tiene versión en su API: si cambia la forma de sus respuestas, algunos sensores pueden quedarse sin valor hasta que se adapte la integración.
+- Los gráficos por hora y la racha usan el desfase horario actual; en un rango con cambio de hora, las escuchas anteriores al cambio quedan desplazadas una hora.
+- No hay «escuchando ahora» en tiempo real: depende del scrobble de Navidrome y del intervalo de sondeo.
+- Las unidades de los recuentos cambian con el idioma general de Home Assistant (ver «Idioma y estadísticas»).
+
+### Eliminar la integración
+
+1. En **Ajustes → Dispositivos y servicios → Spindle**, abre el menú de tres puntos de la entrada y elige **Eliminar**. Se borran sus dispositivos, entidades y las marcas de escuchas guardadas para los eventos.
+2. Si la instalaste con HACS, elimínala también en HACS; si fue manual, borra la carpeta `custom_components/spindle` y reinicia Home Assistant.
+3. Si ya no lo usas, quita `SPINDLE_READ_TOKEN` de la configuración de Spindle y recrea el contenedor.
+
 ### Problemas frecuentes
 
 - **Spindle no aparece en «Añadir integración»:** la carpeta tiene que ser `custom_components/spindle/` con `manifest.json` directamente dentro (no `custom_components/ha-spindle-main/…`). Reinicia Home Assistant después de copiarla.
@@ -168,6 +203,14 @@ En Linux con una versión de Python compatible con el Home Assistant que quieras
 
 ## English
 
+Spindle is the listening statistics server for [Navidrome](https://www.navidrome.org/). This integration brings those statistics into Home Assistant, read-only, for each user you choose.
+
+**Use cases:**
+
+- A home music dashboard: what is playing, the week's and month's favourites, when you listen.
+- Automations: turn on ambient lights when a session starts, celebrate a listening streak, or log each new track with the `spindle_new_play` event.
+- Long-term history: daily plays and listening time in Home Assistant's statistics, and sessions in the calendar.
+
 ### Screenshots
 
 Synthetic data generated with [`tools/demo_spindle.py`](tools/demo_spindle.py), a fake Spindle server with invented users, artists, tracks and covers. The screenshots show Home Assistant in Spanish; entity names follow your system language.
@@ -178,12 +221,14 @@ Synthetic data generated with [`tools/demo_spindle.py`](tools/demo_spindle.py), 
 |---|---|
 | ![The "Choose users" setup step, with the notice that each selected user's history is stored in Home Assistant](docs/images/setup.png) | ![Sensor list of a user's device](docs/images/sensors.png) |
 
+![Home Assistant calendar with two users' listening sessions in December](docs/images/calendar.png)
+
 ### Requirements
 
 | For | You need |
 |---|---|
 | The integration | Home Assistant **2026.2 or later** (tested with 2026.2 and 2026.12; the bundled icon shows from 2026.3). A [Spindle](https://github.com/xmorose/spindle) server reachable from Home Assistant and, if its web UI has a password, a `SPINDLE_READ_TOKEN`. No extra cards or dependencies. |
-| The example dashboard | ha-spindle **0.5.0 or later** (for cover art) and the [apexcharts-card](https://github.com/RomRider/apexcharts-card) card (HACS / Marketplace, tested with v3.2.0) for the two bar charts. Everything else is native; **Mushroom is not needed**. |
+| The example dashboard | ha-spindle **0.6.0 or later** (for cover art, "today" and the streak) and the [apexcharts-card](https://github.com/RomRider/apexcharts-card) card (HACS / Marketplace, tested with v3.2.0) for the two bar charts. Everything else is native; **Mushroom is not needed**. |
 
 ### Installation and configuration
 
@@ -228,7 +273,7 @@ Saving reloads the integration.
 
 ### Sensors and verification
 
-With the default ranges each user has **19 enabled and 2 disabled sensors**, plus the "Listening now" binary sensor and the "New play" event entity. Each enabled period (`7d` and `30d` by default) shows plays, listening time, distinct artists, distinct albums the top artist, track and album, and the peak hour. An additional distinct-tracks sensor per period can be enabled on the device page. Last track shows the artist and title and exposes `track_id`, `title`, `artist`, `album` and `played_at`. Last listen is a UTC timestamp displayed in local time by Home Assistant.
+With the default ranges each user has **22 enabled and 2 disabled sensors**, plus the "Listening now" binary sensor, the "New play" event entity and the "Listening sessions" calendar. Each enabled period (`7d` and `30d` by default) shows plays, listening time, distinct artists, distinct albums the top artist, track and album, and the peak hour. An additional distinct-tracks sensor per period can be enabled on the device page. Last track shows the artist and title and exposes `track_id`, `title`, `artist`, `album` and `played_at`. Last listen is a UTC timestamp displayed in local time by Home Assistant.
 
 Duration arrives in seconds and displays in hours with one decimal place by default. Rolling totals use `measurement` to retain the minimum, maximum and mean of the window value. A mean of 42 for the seven-day plays sensor means the seven-day counter averaged 42 during the chart interval. Counting plays on a specific day requires daily data.
 
@@ -259,12 +304,24 @@ The top artist counts each artist individually: a track by "A feat. B" counts fo
 |---|---|
 | `hourly_plays` | 24 integers; index 0 is 00:00 in Home Assistant's local time. Ready for an ApexCharts bar chart with `data_generator`. |
 | `weekday_plays` | 7 integers, Monday to Sunday. |
+| `weekday_hourly_plays` | 7 lists of 24 integers: plays per weekday (Monday to Sunday) and local hour, for a day × hour heatmap. |
 
 Spindle groups plays using Home Assistant's current UTC offset. If the range spans a daylight-saving change (March or October), plays before the change are shifted by one hour.
 
 #### Sessions (7d)
 
 Number of listening sessions in the last 7 days, as computed by Spindle. Attributes: `average_minutes` (mean duration) and `last_session` (`started_at`, `ended_at`, `tracks`, `minutes`), which is not recorded in history.
+
+#### Today and streak
+
+- **Plays (today)** and **Listening time (today)**: plays since local midnight; they return to 0 every day. They use `total_increasing`, so a statistics card showing the daily "Change" gives a bar chart of daily plays.
+- **Listening streak**: consecutive local days with at least one play. While today has no plays yet, the streak counts up to yesterday and only breaks after a whole day without music. The `listened_today` attribute says whether today already has plays. It is computed from the last year, so it stops at 365.
+
+All three come from a single daily request per user to Spindle's `/api/timeseries`.
+
+#### Sessions calendar
+
+Each user has a read-only calendar of listening sessions, shown in Home Assistant's **Calendar** panel. Each event is titled with the session's most played artists (for example "Artist A, Artist B +2") and lists its tracks in the description. The calendar is on while a session is in progress, with the same threshold as "Listening now", so it can also trigger automations. Spindle reports when the last track started; the event's end adds its duration.
 
 #### Listening now
 
@@ -316,6 +373,19 @@ Compare values against Spindle for the same user and period. Play a track and wa
 ### Example dashboard
 
 [`examples/dashboard-musica.yaml`](examples/dashboard-musica.yaml) is a complete dashboard for one user (see [Requirements](#requirements)) built with native cards and [apexcharts-card](https://github.com/RomRider/apexcharts-card): last play with its cover and "Listening now", 7- and 30-day summaries, top 5 artists, tracks and albums with thumbnails, plays per hour and per weekday, and long-term trends. Replace `alice` with your username and paste it into the raw configuration editor of a new dashboard. The example's entity IDs are Spanish; adjust them if Home Assistant created the entities in another language.
+
+### Known limitations
+
+- Spindle's API is not versioned: if its responses change, some sensors may stay empty until the integration is updated.
+- Hourly charts and the streak use the current UTC offset; in a range spanning a daylight-saving change, plays before the change are shifted by one hour.
+- There is no real-time "now playing": it depends on Navidrome's scrobble and the polling interval.
+- Count units follow Home Assistant's system language (see "Language and statistics").
+
+### Removing the integration
+
+1. In **Settings → Devices & services → Spindle**, open the entry's three-dot menu and select **Delete**. Its devices, entities and the stored new-play markers are removed.
+2. If you installed it with HACS, remove it in HACS too; if manually, delete `custom_components/spindle` and restart Home Assistant.
+3. If you no longer need it, remove `SPINDLE_READ_TOKEN` from Spindle's configuration and recreate the container.
 
 ### Troubleshooting
 

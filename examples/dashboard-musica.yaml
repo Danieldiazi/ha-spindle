@@ -1,5 +1,5 @@
 # Dashboard "Música" for one Spindle user (phase 4).
-# Requirements: Home Assistant 2026.2+, ha-spindle 0.5.0+ (cover art) and apexcharts-card (HACS / Marketplace, tested with v3.2.0)
+# Requirements: Home Assistant 2026.2+, ha-spindle 0.6.0+ (today, streak) and apexcharts-card (HACS / Marketplace, tested with v3.2.0)
 # for the two bar charts. Everything else uses native cards; Mushroom is not needed.
 # Entity IDs follow Home Assistant's language when the entities were created (Spanish here).
 # Replace "alice" with your Spindle username, e.g. with search and replace.
@@ -55,6 +55,25 @@ views:
 
         {%- if a %}Álbum: **{{ a }}**{% endif %}'
       text_only: true
+    - type: tile
+      entity: sensor.spindle_alice_reproducciones_hoy
+      name: Hoy
+      icon: mdi:play-circle-outline
+      grid_options:
+        columns: 4
+    - type: tile
+      entity: sensor.spindle_alice_tiempo_escuchado_hoy
+      name: Tiempo hoy
+      icon: mdi:timer-outline
+      grid_options:
+        columns: 4
+    - type: tile
+      entity: sensor.spindle_alice_racha_de_escucha
+      name: Racha
+      icon: mdi:fire
+      color: deep-orange
+      grid_options:
+        columns: 4
   - type: grid
     cards:
     - type: heading
@@ -372,6 +391,19 @@ views:
         name: 7 días
       - entity: sensor.spindle_alice_reproducciones_30d
         name: 30 días
+      grid_options:
+        columns: 12
+        rows: 5
+    - type: statistics-graph
+      title: Escuchas por día
+      chart_type: bar
+      period: day
+      days_to_show: 30
+      stat_types:
+      - change
+      entities:
+      - entity: sensor.spindle_alice_reproducciones_hoy
+        name: Reproducciones
       grid_options:
         columns: 12
         rows: 5
