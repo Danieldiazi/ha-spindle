@@ -10,11 +10,11 @@ and issues; this file gives the overview.
 
 | Phase | Milestone | Goal | Status |
 |---|---|---|---|
-| 1 | Phase 1 – Functional skeleton | API client, config flow, coordinator, totals and last-track sensors | ✅ Released (v0.1.0–v0.1.2), pending validation |
-| 2 | Phase 2 – Complete entities | Tops, peak hour, sessions, listening now, new-play events, options, reauth, reconfigure, diagnostics | ✅ Released (v0.2.0–v0.3.0), pending validation |
-| 3 | Phase 3 – Polish and HACS | Cover proxy, `get_stats` service, new-user repairs, CI hardening, documentation | 🟡 Released in v0.4.0 except cover art (#10, blocked) and screenshots (#14) |
-| 4 | Phase 4 – Dashboard | Lovelace dashboard with existing cards and a gap analysis | Planned |
-| 5 | Phase 5 – Custom card | `spindle-card`, only for gaps approved after phase 4 | Requires approval |
+| 1 | Phase 1 – Functional skeleton | API client, config flow, coordinator, totals and last-track sensors | ✅ Released (v0.1.0–v0.1.2) and validated in Home Assistant |
+| 2 | Phase 2 – Complete entities | Tops, peak hour, sessions, listening now, new-play events, options, reauth, reconfigure, diagnostics | ✅ Released (v0.2.0–v0.3.0) and validated in Home Assistant |
+| 3 | Phase 3 – Polish and HACS | Cover proxy, `get_stats` service, new-user repairs, CI hardening, documentation | ✅ Complete by v0.6.0; default HACS catalog inclusion is separate |
+| 4 | Phase 4 – Dashboard | Lovelace dashboard with existing cards and a gap analysis | ✅ Complete (#16); example dashboard shipped in v0.5.0 |
+| 5 | Phase 5 – Custom card | `spindle-card`, only for gaps approved after phase 4 | Not planned (#17 closed) |
 
 ## Phase 1 – Functional skeleton ✅
 
@@ -35,30 +35,31 @@ and issues; this file gives the overview.
 - #8 `spindle_new_play` bus event and per-user event entity, deduplicated and restart-safe.
 - #9 Diagnostics with redaction; server status and last-update diagnostic entities.
 
-## Phase 3 – Polish and HACS
+## Phase 3 – Polish and HACS ✅
 
-- #10 Authenticated cover proxy and `entity_picture` (depends on Spindle serving covers).
+- #10 Authenticated cover proxy and `entity_picture` (shipped in v0.5.0; still requires the Spindle server to provide cover art).
 - #11 `spindle.get_stats` response service.
 - #12 Fixable repair issue for new Spindle users outside "all" mode.
 - #13 CI hardening: pinned actions, Dependabot, pip cache, coverage gate.
-- #14 README: attribute contract, token setup, automation example, synthetic screenshots.
-- #15 Optional Galician translation.
+- #14 README: attribute contract, token setup, automation example and synthetic screenshots (completed in v0.6.0).
+- #15 Galician translation (shipped in v0.4.0).
 
-## Phase 4 – Dashboard with existing cards
+## Phase 4 – Dashboard with existing cards ✅
 
-- #16 YAML dashboard using native cards plus Mushroom / ApexCharts where justified.
+- #16 YAML dashboard using native cards and ApexCharts.
 - Gap table: what works well, what is mediocre, what existing cards cannot do.
 
-## Phase 5 – Custom card (approval required)
+## Phase 5 – Custom card (not planned)
 
-- #17 TypeScript + Lit card limited to the gaps approved after phase 4.
+- #17 was closed as not planned. Revisit only if a concrete dashboard gap is identified and the maintainer approves it.
+
+## Current release and optional next step
+
+- [v0.6.0](https://github.com/Danieldiazi/ha-spindle/releases/tag/v0.6.0) adds today's plays and listening time, a listening streak, a sessions calendar and a day-by-hour listening breakdown. The [release CI](https://github.com/Danieldiazi/ha-spindle/actions/runs/50653145551) passed HACS validation, hassfest, tests and lint. The release checks do not replace a smoke test of the new entities in a real Home Assistant installation.
+- The integration can already be installed using a HACS custom repository. [Inclusion in the default HACS catalog](https://www.hacs.xyz/docs/publish/include/) is optional and requires a separate upstream PR.
 
 ## Known external dependencies
 
-- **Spindle cover art**: on the reference installation `/api/cover/*` currently
-  returns `404 {"error":"no cover"}` for every ID, which points to Spindle's
-  Navidrome connection settings. Cover features in phase 3 are blocked until
-  covers work upstream.
 - **Spindle API** is not formally versioned. Behaviour relied upon is
   documented in `AGENTS.md` and must be rechecked against the Spindle revision
   in use.
