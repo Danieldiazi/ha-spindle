@@ -9,6 +9,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from . import SpindleEntry
+from .api import TOP_KINDS, TopItem
 from .const import DOMAIN, RANGE_LABELS
 
 PARALLEL_UPDATES = 0
@@ -24,6 +25,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: SpindleEntry, async_add_
         for name in sorted(new):
             entities = [SpindleSensor(entry, name, key, period) for period in coordinator.settings.ranges
                         for key in ("plays", "seconds", "artists", "albums", "tracks")]
+            entities += [SpindleTopSensor(entry, name, kind, period) for period in coordinator.settings.ranges
+                         for kind in TOP_KINDS]
             entities.append(SpindleSensor(entry, name, "last_track"))
             entities.append(SpindleSensor(entry, name, "last_played_at"))
             async_add_entities(entities)
@@ -90,3 +93,67 @@ class SpindleSensor(CoordinatorEntity, SensorEntity):
             return None
         return {"track_id": play.track_id, "title": play.title, "artist": play.artist,
                 "album": play.album, "played_at": play.played_at.isoformat() if play.played_at else None}
+
+
+TOP_KEYS = {"artists": "top_artist", "tracks": "top_track", "albums": "top_album"}
+
+
+def _minutes(seconds: float | None) -> float | None:
+    return round(seconds / 60, 1) if seconds is not None else None
+
+
+class SpindleTopSensor(CoordinatorEntity, SensorEntity):
+    """Most played artist, track or album in a range, with the top five as an attribute."""
+
+    _attr_has_entity_name = True
+    _attr_should_poll = False
+    # The list changes often and is only useful for dashboards: keep it out of the recorder.
+    _unrecorded_attributes = frozenset({"top_5"})
+
+    def __init__(self, entry: SpindleEntry, user: str, kind: str, period: str):
+        super().__init__(entry.runtime_data)
+        self.user = user
+        self.kind = kind
+        self.period = period
+        key = TOP_KEYS[kind]
+        identity = f"{entry.entry_id}:{user}"
+        self._attr_unique_id = f"{identity}:{period}:{key}"
+        self._attr_translation_key = f"{key}_all" if period == "all" else key
+        if period != "all":
+            self._attr_translation_placeholders = {"period": RANGE_LABELS[period]}
+        self._attr_device_info = DeviceInfo(identifiers={(DOMAIN, identity)}, name=f"Spindle – {user}",
+                                            manufacturer="Spindle", configuration_url=entry.data["url"])
+
+    def _items(self) -> list[TopItem] | None:
+        snapshot = self.coordinator.data.get(self.user)
+        return snapshot.tops.get(self.period, {}).get(self.kind) if snapshot else None
+
+    @property
+    def available(self) -> bool:
+        return super().available and self._items() is not None
+
+    @property
+    def native_value(self) -> str | None:
+        items = self._items()
+        if not items or not items[0].name:
+            return None
+        return items[0].name[:255]
+
+    @property
+    def extra_state_attributes(self) -> dict | None:
+        items = self._items()
+        if items is None:
+            return None
+        first = items[0] if items else None
+        attributes = {
+            "plays": first.plays if first else None,
+            "minutes": _minutes(first.seconds) if first else None,
+        }
+        if self.kind != "artists":
+            attributes["artist"] = first.artist if first else None
+        attributes["top_5"] = [
+            {"name": item.name, "artist": item.artist, "plays": item.plays,
+             "minutes": _minutes(item.seconds), "image": None}
+            for item in items[:5]
+        ]
+        return attributes
