@@ -1,6 +1,9 @@
 """Generate the example dashboard: python tools/build_dashboard.py alice yaml > examples/dashboard-musica.yaml"""
 
-import json, sys
+import json
+import sys
+
+import yaml
 
 
 def md_top(entity, title, with_artist):
@@ -82,7 +85,8 @@ def weekly(entity, title):
 
 
 def view(u, title):
-    s = lambda k: f"sensor.spindle_{u}_{k}"
+    def s(k):
+        return f"sensor.spindle_{u}_{k}"
 
     def summary(r, label):
         return {
