@@ -1,13 +1,14 @@
 """Options flow: polling, ranges, user selection and registry cleanup."""
+
 from datetime import UTC, datetime, timedelta
 import json
 from pathlib import Path
 from unittest.mock import patch
 
-import pytest
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import device_registry as dr, entity_registry as er
+import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.spindle.api import Play, SpindleApiClient, SpindleConnectionError, Totals, Users
@@ -60,8 +61,9 @@ async def test_defaults_shown(hass, api):
 async def test_ranges_interval_and_threshold(hass, api):
     _, totals, _ = api
     entry = await _setup(hass, mode="all")
-    result = await _options(hass, entry, {"mode": "all", "ranges": ["all", "7d", "90d"],
-                                          "interval": 2, "listening_threshold": 15})
+    result = await _options(
+        hass, entry, {"mode": "all", "ranges": ["all", "7d", "90d"], "interval": 2, "listening_threshold": 15}
+    )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
     assert entry.options == {"mode": "all", "ranges": ["7d", "90d", "all"], "interval": 2, "listening_threshold": 15}
@@ -87,7 +89,8 @@ async def test_deselecting_a_user_removes_it(hass, api):
     assert _users_with_devices(hass, entry) == {"alice", "bob"}
     flow = await hass.config_entries.options.async_init(entry.entry_id)
     flow = await hass.config_entries.options.async_configure(
-        flow["flow_id"], {"mode": "selected", "ranges": ["7d", "30d"], "interval": 5, "listening_threshold": 10})
+        flow["flow_id"], {"mode": "selected", "ranges": ["7d", "30d"], "interval": 5, "listening_threshold": 10}
+    )
     assert flow["step_id"] == "accounts"
     defaults = {str(key): key.default() for key in flow["data_schema"].schema}
     assert defaults == {"accounts": ["alice", "bob"]}
@@ -106,7 +109,8 @@ async def test_all_to_selected_never_adds_others(hass, api):
     assert _users_with_devices(hass, entry) == {"admin", "alice", "bob"}
     flow = await hass.config_entries.options.async_init(entry.entry_id)
     flow = await hass.config_entries.options.async_configure(
-        flow["flow_id"], {"mode": "selected", "ranges": ["7d"], "interval": 5, "listening_threshold": 10})
+        flow["flow_id"], {"mode": "selected", "ranges": ["7d"], "interval": 5, "listening_threshold": 10}
+    )
     await hass.config_entries.options.async_configure(flow["flow_id"], {"accounts": ["alice"]})
     await hass.async_block_till_done()
     assert "accounts" in entry.options and entry.options["accounts"] == ["alice"]
@@ -146,7 +150,8 @@ async def test_validation_errors(hass, api):
     assert result["errors"] == {"ranges": "choose_ranges"}
     users.side_effect = SpindleConnectionError
     result = await _options(
-        hass, entry, {"mode": "selected", "ranges": ["7d"], "interval": 5, "listening_threshold": 10})
+        hass, entry, {"mode": "selected", "ranges": ["7d"], "interval": 5, "listening_threshold": 10}
+    )
     assert result["errors"] == {"base": "cannot_connect"}
     assert entry.options == {}
 
@@ -160,5 +165,6 @@ def _keys(node, prefix=""):
 def test_translations_in_sync():
     strings = json.loads((COMPONENT / "strings.json").read_text())
     assert strings == json.loads((COMPONENT / "translations" / "en.json").read_text())
-    spanish = json.loads((COMPONENT / "translations" / "es.json").read_text())
-    assert _keys(strings) == _keys(spanish)
+    for language in ("es", "gl"):
+        translated = json.loads((COMPONENT / "translations" / f"{language}.json").read_text())
+        assert _keys(strings) == _keys(translated), language

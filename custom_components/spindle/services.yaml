@@ -1,0 +1,33 @@
+get_stats:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: spindle
+    user:
+      required: true
+      example: alice
+      selector:
+        text:
+    range:
+      default: 7d
+      selector:
+        select:
+          translation_key: range
+          options:
+            - 7d
+            - 30d
+            - 90d
+            - "year"
+            - "all"
+    type:
+      required: true
+      selector:
+        select:
+          translation_key: stat_type
+          options:
+            - totals
+            - tops
+            - sessions
+            - heatmap

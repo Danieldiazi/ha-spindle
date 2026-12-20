@@ -1,10 +1,11 @@
 """Peak hour sensor with hourly and weekday distributions."""
+
 from datetime import UTC, datetime, timedelta, timezone
 from unittest.mock import AsyncMock, patch
 
-import pytest
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
+import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.spindle.api import Heatmap, Play, SpindleApiClient, SpindleConnectionError, Totals, Users
@@ -12,15 +13,25 @@ from custom_components.spindle.sensor import SpindlePeakHourSensor
 
 URL = "http://spindle.invalid:3590"
 # Structure of Spindle's real response (sparse, weekday 0 = Sunday), fictitious values.
-CELLS = [{"weekday": 0, "hour": 10, "plays": 3}, {"weekday": 2, "hour": 20, "plays": 6},
-         {"weekday": 5, "hour": 18, "plays": 11}, {"weekday": 6, "hour": 9, "plays": 4}]
+CELLS = [
+    {"weekday": 0, "hour": 10, "plays": 3},
+    {"weekday": 2, "hour": 20, "plays": 6},
+    {"weekday": 5, "hour": 18, "plays": 11},
+    {"weekday": 6, "hour": 9, "plays": 4},
+]
 
 
 @pytest.mark.real_api
 async def test_heatmap_parsing():
     client = SpindleApiClient(URL, "", AsyncMock())
-    bad = [*CELLS, {"weekday": 7, "hour": 1, "plays": 1}, {"weekday": 1, "hour": 24, "plays": 1},
-           {"weekday": 1, "hour": 2, "plays": -1}, {"weekday": "1", "hour": 2, "plays": 1}, None]
+    bad = [
+        *CELLS,
+        {"weekday": 7, "hour": 1, "plays": 1},
+        {"weekday": 1, "hour": 24, "plays": 1},
+        {"weekday": 1, "hour": 2, "plays": -1},
+        {"weekday": "1", "hour": 2, "plays": 1},
+        None,
+    ]
     with patch.object(client, "_get", side_effect=[bad, {}]) as get:
         heatmap = await client.heatmap("alice", "30d", 3600)
         with pytest.raises(Exception, match="Invalid heatmap"):
@@ -59,8 +70,11 @@ async def test_peak_hour_sensor_uses_local_offset(hass: HomeAssistant):
     with (
         patch.object(SpindleApiClient, "users", return_value=Users(("alice",), "alice")),
         patch.object(SpindleApiClient, "totals", return_value=Totals(1, 60, 1, 1, 1)),
-        patch.object(SpindleApiClient, "last_play",
-                     return_value=Play("a01", "Song One", "Artist A", "Album Alpha", datetime(2026, 1, 5, tzinfo=UTC))),
+        patch.object(
+            SpindleApiClient,
+            "last_play",
+            return_value=Play("a01", "Song One", "Artist A", "Album Alpha", datetime(2026, 1, 5, tzinfo=UTC)),
+        ),
         patch.object(SpindleApiClient, "heatmap", side_effect=heatmap),
         patch("custom_components.spindle.coordinator.dt_util.now", return_value=madrid_winter),
     ):

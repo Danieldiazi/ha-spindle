@@ -1,4 +1,5 @@
 """Listening-now binary sensor."""
+
 from datetime import timedelta
 from unittest.mock import patch
 
@@ -15,8 +16,11 @@ URL = "http://spindle.invalid:3590"
 async def test_turns_off_when_the_threshold_expires(hass: HomeAssistant, freezer):
     now = dt_util.utcnow()
     play = Play("a01", "Song One", "Artist A", "Album Alpha", now - timedelta(minutes=3))
-    entry = MockConfigEntry(domain="spindle", data={"url": URL, "token": "", "mode": "all"},
-                            options={"mode": "all", "ranges": ["7d"], "interval": 60, "listening_threshold": 10})
+    entry = MockConfigEntry(
+        domain="spindle",
+        data={"url": URL, "token": "", "mode": "all"},
+        options={"mode": "all", "ranges": ["7d"], "interval": 60, "listening_threshold": 10},
+    )
     entry.add_to_hass(hass)
     with (
         patch.object(SpindleApiClient, "users", return_value=Users(("alice",), "alice")),
@@ -26,7 +30,8 @@ async def test_turns_off_when_the_threshold_expires(hass: HomeAssistant, freezer
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
         entity_id = er.async_get(hass).async_get_entity_id(
-            "binary_sensor", "spindle", f"{entry.entry_id}:alice:current:listening_now")
+            "binary_sensor", "spindle", f"{entry.entry_id}:alice:current:listening_now"
+        )
         assert hass.states.get(entity_id).state == "on"
         assert hass.states.get(entity_id).name.endswith("Listening now")
 
@@ -60,5 +65,6 @@ async def test_off_without_history(hass: HomeAssistant):
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
     entity_id = er.async_get(hass).async_get_entity_id(
-        "binary_sensor", "spindle", f"{entry.entry_id}:alice:current:listening_now")
+        "binary_sensor", "spindle", f"{entry.entry_id}:alice:current:listening_now"
+    )
     assert hass.states.get(entity_id).state == "off"

@@ -1,4 +1,5 @@
 """Enable loading custom components in Home Assistant tests."""
+
 import pytest
 
 pytest_plugins = ["pytest_homeassistant_custom_component"]

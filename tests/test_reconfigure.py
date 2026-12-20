@@ -1,11 +1,12 @@
 """Reconfigure flow: change the Spindle URL without losing entities."""
+
 from datetime import UTC, datetime
 from unittest.mock import patch
 
-import pytest
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import device_registry as dr, entity_registry as er
+import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.spindle.api import Play, SpindleApiClient, SpindleConnectionError, Totals, Users
@@ -79,7 +80,9 @@ async def test_reconfigure_same_url_and_errors(hass, api):
         result = await hass.config_entries.flow.async_configure(result["flow_id"], {"url": NEW_URL})
     assert result["errors"] == {"base": "cannot_connect"}
     result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"url": OLD_URL, "token": "replacement-token-1111111111"})
+        result["flow_id"], {"url": OLD_URL, "token": "replacement-token-1111111111"}
+    )
     assert result["reason"] == "reconfigure_successful"
     await hass.async_block_till_done()
-    assert entry.data == {"url": OLD_URL, "token": "replacement-token-1111111111", "mode": "all"}
+    data = {k: v for k, v in entry.data.items() if k != "known_users"}
+    assert data == {"url": OLD_URL, "token": "replacement-token-1111111111", "mode": "all"}

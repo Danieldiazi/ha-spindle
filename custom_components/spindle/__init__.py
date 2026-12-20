@@ -1,10 +1,11 @@
 """Set up the Spindle integration."""
+
 import logging
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers import device_registry as dr, entity_registry as er
+from homeassistant.helpers import config_validation as cv, device_registry as dr, entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.storage import Store
 
@@ -12,12 +13,19 @@ from .api import SpindleApiClient
 from .const import DOMAIN
 from .coordinator import SpindleCoordinator
 from .events import STORAGE_VERSION
+from .services import async_setup_services
 from .settings import Settings, entry_settings
 
 SpindleEntry = ConfigEntry[SpindleCoordinator]
 PLATFORMS = [Platform.BINARY_SENSOR, Platform.EVENT, Platform.SENSOR]
 
 _LOGGER = logging.getLogger(__name__)
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+
+
+async def async_setup(hass: HomeAssistant, config: dict) -> bool:
+    async_setup_services(hass)
+    return True
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: SpindleEntry) -> bool:

@@ -1,4 +1,5 @@
 """Exercise the real config flow, coordinator, device registry and sensor platform."""
+
 from datetime import UTC, datetime
 from unittest.mock import patch
 
@@ -20,7 +21,8 @@ async def test_all_users_sensor_lifecycle(hass: HomeAssistant):
         patch.object(SpindleApiClient, "last_play", return_value=play),
     ):
         flow = await hass.config_entries.flow.async_init(
-            "spindle", context={"source": config_entries.SOURCE_USER},
+            "spindle",
+            context={"source": config_entries.SOURCE_USER},
             data={"url": "http://spindle.invalid:3590"},
         )
         result = await hass.config_entries.flow.async_configure(flow["flow_id"], {"mode": "all"})

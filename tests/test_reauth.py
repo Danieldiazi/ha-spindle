@@ -1,11 +1,12 @@
 """Reauthentication when Spindle rejects the read token."""
+
 from datetime import UTC, datetime
 from unittest.mock import patch
 
-import pytest
 from homeassistant.config_entries import SOURCE_REAUTH, ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
+import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.spindle.api import (

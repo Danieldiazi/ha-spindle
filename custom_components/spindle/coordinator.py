@@ -1,4 +1,5 @@
 """Poll only the accounts authorized for this entry."""
+
 import asyncio
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
@@ -13,6 +14,7 @@ from homeassistant.util import dt as dt_util
 from .api import TOP_KINDS, Heatmap, Play, Session, SpindleApiClient, SpindleApiError, SpindleAuthError, TopItem, Totals
 from .const import DOMAIN
 from .events import EVENT_NEW_PLAY, NewPlayTracker
+from .repairs import async_update_new_user_issues
 from .settings import entry_settings
 
 _LOGGER = logging.getLogger(__name__)
@@ -36,8 +38,9 @@ class Snapshot:
 class SpindleCoordinator(DataUpdateCoordinator[dict[str, Snapshot]]):
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry, api: SpindleApiClient):
         self.settings = entry_settings(entry)
-        super().__init__(hass, _LOGGER, name=DOMAIN, config_entry=entry,
-                         update_interval=timedelta(minutes=self.settings.interval))
+        super().__init__(
+            hass, _LOGGER, name=DOMAIN, config_entry=entry, update_interval=timedelta(minutes=self.settings.interval)
+        )
         self.api = api
         self._slots = asyncio.Semaphore(4)
         self.tracker = NewPlayTracker(hass, entry.entry_id)
@@ -66,17 +69,25 @@ class SpindleCoordinator(DataUpdateCoordinator[dict[str, Snapshot]]):
             *(self._request(self.api.tops, name, period, kind) for period, kind in pairs),
         )
         count = len(ranges)
-        totals, heat_results, top_results = rest[:count], rest[count:2 * count], rest[2 * count:]
-        heatmaps = {period: result for period, result in zip(ranges, heat_results) if isinstance(result, Heatmap)}
+        totals, heat_results, top_results = rest[:count], rest[count : 2 * count], rest[2 * count :]
+        heatmaps = {
+            period: result for period, result in zip(ranges, heat_results, strict=True) if isinstance(result, Heatmap)
+        }
         tops: dict[str, dict[str, list[TopItem]]] = {}
-        for (period, kind), result in zip(pairs, top_results):
+        for (period, kind), result in zip(pairs, top_results, strict=True):
             if isinstance(result, list):
                 tops.setdefault(period, {})[kind] = result
         plays = recent if isinstance(recent, list) else None
         new = self.tracker.new_plays(name, plays) if plays is not None else []
-        return Snapshot({key: value for key, value in zip(ranges, totals) if isinstance(value, Totals)},
-                        plays[0] if plays else None, plays is not None,
-                        tops, heatmaps, sessions if isinstance(sessions, list) else None, new)
+        return Snapshot(
+            {key: value for key, value in zip(ranges, totals, strict=True) if isinstance(value, Totals)},
+            plays[0] if plays else None,
+            plays is not None,
+            tops,
+            heatmaps,
+            sessions if isinstance(sessions, list) else None,
+            new,
+        )
 
     async def _async_update_data(self) -> dict[str, Snapshot]:
         health = await self._request(self.api.health)
@@ -84,17 +95,24 @@ class SpindleCoordinator(DataUpdateCoordinator[dict[str, Snapshot]]):
         users = await self._request(self.api.users)
         if isinstance(users, SpindleApiError):
             raise UpdateFailed("Cannot fetch the Spindle user list") from users
+        async_update_new_user_issues(self.hass, self.config_entry, users.names)
         active = tuple(name for name in users.names if self.settings.authorises(name))
         snapshots = await asyncio.gather(*(self._user(name) for name in active))
         if active and not any(s.recent_ok or s.totals for s in snapshots):
             raise UpdateFailed("All Spindle data requests failed")
         self.last_success = dt_util.utcnow()
-        for name, snapshot in zip(active, snapshots):
+        for name, snapshot in zip(active, snapshots, strict=True):
             for play in snapshot.new_plays:
                 self.hass.bus.async_fire(EVENT_NEW_PLAY, play_event_data(name, play))
-        return dict(zip(active, snapshots))
+        return dict(zip(active, snapshots, strict=True))
 
 
 def play_event_data(user: str, play: Play) -> dict:
-    return {"user": user, "track_id": play.track_id, "title": play.title, "artist": play.artist,
-            "album": play.album, "played_at": play.played_at.isoformat() if play.played_at else None}
+    return {
+        "user": user,
+        "track_id": play.track_id,
+        "title": play.title,
+        "artist": play.artist,
+        "album": play.album,
+        "played_at": play.played_at.isoformat() if play.played_at else None,
+    }

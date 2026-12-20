@@ -5,6 +5,7 @@ The options flow stores a complete set of behaviour settings in
 ``entry.options``; when present, it takes precedence. ``accounts`` is never
 returned in all-users mode, so that mode stays dynamic.
 """
+
 from __future__ import annotations
 
 from collections.abc import Mapping

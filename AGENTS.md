@@ -33,12 +33,12 @@ Work in the agreed order: basic integration, complete entities and configuration
 - Use `has_entity_name`, translation keys, typed native values and concise names with the range in parentheses. Keep secondary sensors such as distinct tracks disabled by default.
 - Numeric rolling-window counts and durations use `measurement` for window trends. Use `total_increasing` for supported lifetime counters with cumulative semantics. Text, timestamps and binary states carry no numeric state class. Confirm semantics before assigning a class to a new metric.
 - Duration uses native seconds with hours and one decimal suggested for display. Counters have translated units. Keep the README note about the effect of a system-language change on long-term statistics.
-- Write code, identifiers and comments in English. Keep `strings.json` and `translations/en.json` identical and maintain matching keys in `translations/es.json`. Check key parity when editing translations. Translate form errors and abort reasons, explaining the corrective action. Update both README language sections for user-visible changes.
+- Write code, identifiers and comments in English. Keep `strings.json` and `translations/en.json` identical and maintain matching keys in `translations/es.json` and `translations/gl.json`. Check key parity when editing translations. Translate form errors and abort reasons, explaining the corrective action. Update both README language sections for user-visible changes.
 - Empty histories and absent optional metadata are expected. Use debug logging for parse details without exposing values. Report transitions into and out of unavailability once instead of repeating warnings each poll.
 
 ## Tests and completion criteria
 
-Use the Python version in CI (currently 3.14), install `pytest-homeassistant-custom-component`, and run `python -m pytest -q`. Mock the API client or HTTP boundary. Use real Home Assistant setup and registries in platform tests and keep all listening data synthetic.
+Use the Python version in CI (currently 3.14) and `pip install -r requirements-test.txt`. Before committing run `ruff check custom_components tests`, `ruff format --check custom_components tests` and `python -m pytest -q --cov=custom_components/spindle --cov-fail-under=95`; CI enforces all three. Mock the API client or HTTP boundary (`aioclient_mock` for transport tests). Use real Home Assistant setup and registries in platform tests and keep all listening data synthetic. Third-party GitHub Actions are pinned to commit SHAs and updated by Dependabot.
 
 | Area | Coverage to maintain as features are added |
 | --- | --- |

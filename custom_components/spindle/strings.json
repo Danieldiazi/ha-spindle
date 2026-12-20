@@ -68,6 +68,14 @@
         "year": "Last 365 days",
         "all": "All time"
       }
+    },
+    "stat_type": {
+      "options": {
+        "totals": "Totals",
+        "tops": "Top artists, tracks and albums",
+        "sessions": "Sessions",
+        "heatmap": "Heatmap"
+      }
     }
   },
   "entity": {
@@ -206,6 +214,60 @@
       "missing_default": "Spindle reports no default user. Choose another mode.",
       "choose_accounts": "Choose at least one available account.",
       "choose_ranges": "Choose at least one range."
+    }
+  },
+  "services": {
+    "get_stats": {
+      "name": "Get statistics",
+      "description": "Returns Spindle's statistics for one authorised user as a response, for scripts and templates.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Spindle server",
+          "description": "The Spindle entry to query."
+        },
+        "user": {
+          "name": "User",
+          "description": "Spindle username. It must be selected in the integration's options."
+        },
+        "range": {
+          "name": "Range",
+          "description": "Time range; «Last 365 days» is a rolling year."
+        },
+        "type": {
+          "name": "Type",
+          "description": "What to return. Heatmap hours are in Home Assistant's local time."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "entry_not_found": {
+      "message": "Spindle entry not found."
+    },
+    "entry_not_loaded": {
+      "message": "The Spindle entry is not loaded. Check that the server is reachable."
+    },
+    "user_not_authorised": {
+      "message": "User {user} is not selected in this Spindle entry. Add it in the integration's options."
+    },
+    "auth_failed": {
+      "message": "Spindle rejected the read token. Update it when Home Assistant asks."
+    },
+    "request_failed": {
+      "message": "Spindle could not answer the request. Try again later."
+    }
+  },
+  "issues": {
+    "new_user": {
+      "title": "New Spindle user: {user}",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Enable {user}?",
+            "description": "Spindle has a new user, {user}. It is not queried until you enable it. Enabling it stores what {user} listens to and when in Home Assistant's history. To keep it disabled, ignore this issue."
+          }
+        }
+      }
     }
   }
 }

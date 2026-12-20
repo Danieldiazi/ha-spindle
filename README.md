@@ -15,6 +15,21 @@
 3. Introduce `http://<HOST-SPINDLE>:3590` sustituyendo el marcador por el host accesible desde HA. Deja vacío el token para acceso anónimo. Si el servidor ya exige autenticación, introduce el token de lectura durante el alta. Si más adelante el servidor rechaza el token (porque lo has cambiado o activado), Home Assistant mostrará un aviso de **reautenticación** en Ajustes → Dispositivos y servicios: introduce el nuevo valor de `SPINDLE_READ_TOKEN` (o déjalo vacío si el servidor ya no pide autenticación) y la integración se recargará sola, sin perder entidades ni historial.
 4. Elige el usuario por defecto, varias cuentas concretas o todos los usuarios actuales y futuros. El primer modo guarda la cuenta autorizada durante el alta. El modo «Todos» incorpora cuentas nuevas en el siguiente sondeo. HA registra en su historial qué escucha cada usuario elegido y cuándo.
 
+### Token de lectura de Spindle
+
+Si la web de Spindle tiene contraseña (`SPINDLE_PASSWORD_HASH`), toda su API exige sesión o token, aunque en tu navegador parezca abierta (porque ya tienes la sesión iniciada). Home Assistant necesita entonces un token de lectura:
+
+1. Genera uno de al menos 24 caracteres: `openssl rand -hex 32`.
+2. Añádelo al `docker-compose.yml` de Spindle (o a su `.env`):
+   ```yaml
+   environment:
+     SPINDLE_READ_TOKEN: "<TOKEN-GENERADO>"
+   ```
+3. Recrea el contenedor (`docker compose up -d`; un `restart` no lee variables nuevas).
+4. Pega el token en el alta de la integración, o en el aviso de reautenticación si ya estaba configurada.
+
+El token da acceso de lectura a las estadísticas de todos los usuarios: trátalo como una contraseña. Home Assistant nunca lo muestra en estados, registros ni diagnósticos.
+
 ### Cambiar la URL del servidor
 
 Si Spindle cambia de dirección, en **Ajustes → Dispositivos y servicios → Spindle → ⋮ → Reconfigurar** introduce la nueva URL. Se conservan dispositivos, entidades, opciones e historial. Deja el token vacío para mantener el actual.
@@ -23,7 +38,7 @@ Si Spindle cambia de dirección, en **Ajustes → Dispositivos y servicios → S
 
 En **Ajustes → Dispositivos y servicios → Spindle → Configurar** puedes cambiar:
 
-- **Selección de usuarios:** solo el usuario por defecto, usuarios concretos o todos los actuales y futuros. Solo se consulta a los usuarios elegidos. Si quitas un usuario, se borran su dispositivo, sus entidades y su historial en Home Assistant. Si mantienes el modo «solo el usuario por defecto», se conserva la cuenta autorizada aunque Spindle cambie su usuario por defecto.
+- **Selección de usuarios:** solo el usuario por defecto, usuarios concretos o todos los actuales y futuros. Solo se consulta a los usuarios elegidos. Si quitas un usuario, se borran su dispositivo, sus entidades y su historial en Home Assistant. Si mantienes el modo «solo el usuario por defecto», se conserva la cuenta autorizada aunque Spindle cambie su usuario por defecto. Si aparece un usuario nuevo en Spindle y no está autorizado, verás un aviso en **Ajustes → Reparaciones**: puedes activarlo desde ahí o ignorarlo (no vuelve a salir para ese usuario). Hasta entonces no se consulta.
 - **Rangos:** últimos 7, 30 o 90 días, últimos 365 días (año móvil, no natural) y desde siempre. Cada rango crea sus sensores; los de «desde siempre» usan `total_increasing`. Si quitas un rango, se borran sus entidades.
 - **Intervalo de sondeo:** 5 minutos por defecto, mínimo 1.
 - **Umbral de «Escuchando ahora»:** 10 minutos por defecto; lo usa el sensor «Escuchando ahora».
@@ -97,7 +112,30 @@ actions:
 
 Hay además un dispositivo «Spindle» (el servidor) con dos entidades de diagnóstico: «Estado del servidor» (`ok` o `unreachable`, según el `/health` de Spindle) y «Última actualización correcta». La descarga de diagnósticos de la integración no incluye el token, la URL, los nombres de usuario ni ningún dato de escucha: solo ajustes, recuentos y errores.
 
+#### Acción `spindle.get_stats`
+
+Devuelve como respuesta el JSON de Spindle de un usuario autorizado, para usarlo en scripts y plantillas. Parámetros: `config_entry_id`, `user`, `range` (`7d` por defecto) y `type` (`totals`, `tops`, `sessions` o `heatmap`). Solo admite usuarios elegidos en las opciones; el mapa de calor va en la hora local de Home Assistant.
+
+```yaml
+action: spindle.get_stats
+data:
+  config_entry_id: <ID de la entrada>
+  user: alice
+  range: 30d
+  type: totals
+response_variable: stats
+```
+
 Compara los valores con los de Spindle para el mismo usuario y rango. Reproduce una canción y espera al siguiente sondeo (cada cinco minutos por defecto). Una cuenta sin escuchas tendrá ambos sensores de última escucha sin valor. Si desaparece una cuenta, sus entidades pasarán a no disponibles.
+
+### Problemas frecuentes
+
+- **Spindle no aparece en «Añadir integración»:** la carpeta tiene que ser `custom_components/spindle/` con `manifest.json` directamente dentro (no `custom_components/ha-spindle-main/…`). Reinicia Home Assistant después de copiarla.
+- **«El servidor ha rechazado el token de lectura»:** la web de Spindle tiene contraseña; configura `SPINDLE_READ_TOKEN` (ver arriba).
+- **«No se puede conectar a Spindle»:** comprueba que la URL es accesible desde Home Assistant (no desde tu ordenador) y que el contenedor está en marcha.
+- **Las estadísticas a largo plazo avisan de un cambio de unidad:** en **Herramientas para desarrolladores → Estadísticas**, pulsa «Corregir» y actualiza la unidad.
+- **Una canción tarda en aparecer:** Navidrome envía el scrobble cuando has escuchado parte de la canción; después llega en el siguiente sondeo.
+- **No hay carátulas:** todavía no se muestran; llegarán cuando Spindle sirva correctamente `/api/cover/*`.
 
 ### Pruebas
 
@@ -116,6 +154,21 @@ En Linux con una versión de Python compatible con el Home Assistant que quieras
 3. Enter `http://<HOST-SPINDLE>:3590` with a hostname reachable from HA. Leave the token blank for anonymous access. If the server already requires authentication, enter the read token during setup. If the server later rejects the token (because you changed or enabled it), Home Assistant shows a **reauthentication** prompt under Settings → Devices & services: enter the new `SPINDLE_READ_TOKEN` value (or leave it empty if the server no longer requires authentication) and the integration reloads without losing entities or history.
 4. Choose the default user, specific accounts, or all current and future users. The first mode remembers the account authorized at setup. All-users mode adds new accounts on the next poll. HA records what each selected user listens to and when.
 
+### Spindle read token
+
+If Spindle's web UI has a password (`SPINDLE_PASSWORD_HASH`), its whole API requires a session or a token, even if it looks open in your browser (because you are already signed in). Home Assistant then needs a read token:
+
+1. Generate one with at least 24 characters: `openssl rand -hex 32`.
+2. Add it to Spindle's `docker-compose.yml` (or its `.env`):
+   ```yaml
+   environment:
+     SPINDLE_READ_TOKEN: "<GENERATED-TOKEN>"
+   ```
+3. Recreate the container (`docker compose up -d`; `restart` does not read new variables).
+4. Paste the token when adding the integration, or in the reauthentication prompt if it is already set up.
+
+The token grants read access to every user's statistics: treat it like a password. Home Assistant never shows it in states, logs or diagnostics.
+
 ### Changing the server URL
 
 If Spindle moves, open **Settings → Devices & services → Spindle → ⋮ → Reconfigure** and enter the new URL. Devices, entities, options and history are kept. Leave the token empty to keep the current one.
@@ -124,7 +177,7 @@ If Spindle moves, open **Settings → Devices & services → Spindle → ⋮ →
 
 Under **Settings → Devices & services → Spindle → Configure** you can change:
 
-- **User selection:** default user only, specific users, or all current and future users. Only the chosen users are queried. Removing a user deletes its device, entities and history in Home Assistant. Keeping "default user only" keeps the account authorised earlier even if Spindle's default user changes.
+- **User selection:** default user only, specific users, or all current and future users. Only the chosen users are queried. Removing a user deletes its device, entities and history in Home Assistant. Keeping "default user only" keeps the account authorised earlier even if Spindle's default user changes. When a new, unauthorised user appears in Spindle, a notice shows up under **Settings → Repairs**: enable it from there or ignore it (it will not come back for that user). Until then it is not queried.
 - **Ranges:** last 7, 30 or 90 days, last 365 days (rolling, not the calendar year) and all time. Each range creates its own sensors; all-time sensors use `total_increasing`. Removing a range deletes its entities.
 - **Polling interval:** 5 minutes by default, minimum 1.
 - **Listening-now threshold:** 10 minutes by default; used by the "Listening now" sensor.
@@ -198,7 +251,30 @@ actions:
 
 A "Spindle" device (the server) has two diagnostic entities: "Server status" (`ok` or `unreachable`, from Spindle's `/health`) and "Last successful update". The integration's diagnostics download contains no token, URL, usernames or listening data: only settings, counts and errors.
 
+#### `spindle.get_stats` action
+
+Returns Spindle's JSON for an authorised user as a response, for scripts and templates. Fields: `config_entry_id`, `user`, `range` (default `7d`) and `type` (`totals`, `tops`, `sessions` or `heatmap`). Only users selected in the options are accepted; heatmap hours are in Home Assistant's local time.
+
+```yaml
+action: spindle.get_stats
+data:
+  config_entry_id: <entry ID>
+  user: alice
+  range: 30d
+  type: totals
+response_variable: stats
+```
+
 Compare values against Spindle for the same user and period. Play a track and wait for the next poll (five minutes by default). Both last-listen sensors are unknown for accounts without any plays. When an account disappears, its entities become unavailable.
+
+### Troubleshooting
+
+- **Spindle is not listed under "Add integration":** the folder must be `custom_components/spindle/` with `manifest.json` directly inside (not `custom_components/ha-spindle-main/…`). Restart Home Assistant after copying it.
+- **"The server rejected the read token":** Spindle's web UI has a password; set `SPINDLE_READ_TOKEN` (see above).
+- **"Cannot connect to Spindle":** check that the URL is reachable from Home Assistant (not just from your computer) and that the container is running.
+- **Long-term statistics report a unit change:** in **Developer tools → Statistics**, select "Fix" and update the unit.
+- **A track takes a while to appear:** Navidrome scrobbles after part of the track has played; it then arrives with the next poll.
+- **No cover art:** not shown yet; it will arrive once Spindle serves `/api/cover/*` correctly.
 
 ### Tests
 

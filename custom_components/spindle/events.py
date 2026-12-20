@@ -1,4 +1,5 @@
 """Detect new plays between polls and remember them across restarts."""
+
 from __future__ import annotations
 
 import logging
@@ -51,18 +52,24 @@ class NewPlayTracker:
         if not dated:
             return []
         newest = max(int(p.played_at.timestamp()) for p in dated)
-        marker = {"played_at": newest,
-                  "ids": sorted({p.track_id or "" for p in dated if int(p.played_at.timestamp()) == newest})}
+        marker = {
+            "played_at": newest,
+            "ids": sorted({p.track_id or "" for p in dated if int(p.played_at.timestamp()) == newest}),
+        }
         previous = self._seen.get(user)
         self._seen[user] = marker
         self._store.async_delay_save(lambda: self._seen, SAVE_DELAY)
         if previous is None:
             return []
         last, last_ids = previous["played_at"], set(previous["ids"])
-        fresh = [p for p in dated
-                 if (ts := int(p.played_at.timestamp())) > last or (ts == last and (p.track_id or "") not in last_ids)]
+        fresh = [
+            p
+            for p in dated
+            if (ts := int(p.played_at.timestamp())) > last or (ts == last and (p.track_id or "") not in last_ids)
+        ]
         if len(fresh) >= RECENT_LIMIT and user not in self._gap_warned:
             self._gap_warned.add(user)
-            _LOGGER.warning("More than %s new plays since the last poll; some new-play events were skipped",
-                            RECENT_LIMIT)
+            _LOGGER.warning(
+                "More than %s new plays since the last poll; some new-play events were skipped", RECENT_LIMIT
+            )
         return sorted(fresh, key=lambda p: p.played_at)
