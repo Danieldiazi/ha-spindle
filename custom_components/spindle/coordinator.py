@@ -10,7 +10,7 @@ from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
-from .api import TOP_KINDS, Heatmap, Play, SpindleApiClient, SpindleApiError, SpindleAuthError, TopItem, Totals
+from .api import TOP_KINDS, Heatmap, Play, Session, SpindleApiClient, SpindleApiError, SpindleAuthError, TopItem, Totals
 from .const import DOMAIN
 from .settings import entry_settings
 
@@ -26,6 +26,8 @@ class Snapshot:
     tops: dict[str, dict[str, list[TopItem]]] = field(default_factory=dict)
     # period -> heatmap in local time; a missing key means the request failed.
     heatmaps: dict[str, Heatmap] = field(default_factory=dict)
+    # Sessions of the last 7 days, most recent first; None if the request failed.
+    sessions: list[Session] | None = None
 
 
 class SpindleCoordinator(DataUpdateCoordinator[dict[str, Snapshot]]):
@@ -50,8 +52,9 @@ class SpindleCoordinator(DataUpdateCoordinator[dict[str, Snapshot]]):
         ranges = self.settings.ranges
         pairs = [(period, kind) for period in ranges for kind in TOP_KINDS]
         offset = int(dt_util.now().utcoffset().total_seconds())
-        recent, *rest = await asyncio.gather(
+        recent, sessions, *rest = await asyncio.gather(
             self._request(self.api.last_play, name),
+            self._request(self.api.sessions, name, "7d"),
             *(self._request(self.api.totals, name, period) for period in ranges),
             *(self._request(self.api.heatmap, name, period, offset) for period in ranges),
             *(self._request(self.api.tops, name, period, kind) for period, kind in pairs),
@@ -65,7 +68,7 @@ class SpindleCoordinator(DataUpdateCoordinator[dict[str, Snapshot]]):
                 tops.setdefault(period, {})[kind] = result
         return Snapshot({key: value for key, value in zip(ranges, totals) if isinstance(value, Totals)},
                         recent if isinstance(recent, Play) else None, not isinstance(recent, SpindleApiError),
-                        tops, heatmaps)
+                        tops, heatmaps, sessions if isinstance(sessions, list) else None)
 
     async def _async_update_data(self) -> dict[str, Snapshot]:
         users = await self._request(self.api.users)

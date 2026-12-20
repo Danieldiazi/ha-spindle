@@ -139,6 +139,10 @@
       },
       "peak_hour_all": {
         "name": "Peak hour (all time)"
+      },
+      "sessions_7d": {
+        "name": "Sessions (7d)",
+        "unit_of_measurement": "sessions"
       }
     }
   },

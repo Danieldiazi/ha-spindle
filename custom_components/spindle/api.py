@@ -75,6 +75,26 @@ class Heatmap:
         return self.hourly.index(best) if best > 0 else None
 
 
+@dataclass(frozen=True)
+class Session:
+    started_at: datetime | None
+    ended_at: datetime | None
+    track_count: int | None
+    seconds: float | None
+
+
+SESSION_LIMIT = 200
+
+
+def timestamp(row: dict, key: str) -> datetime | None:
+    stamp = field(row, key, float)
+    try:
+        return datetime.fromtimestamp(stamp, UTC) if stamp is not None else None
+    except (OSError, OverflowError, ValueError):
+        _LOGGER.debug("Invalid Spindle timestamp %s", key)
+        return None
+
+
 TOP_KINDS = ("artists", "tracks", "albums")
 TOP_LIMIT = 5
 
@@ -196,3 +216,17 @@ class SpindleApiClient:
             hourly[hour] += plays
             weekday[(day + 6) % 7] += plays
         return Heatmap(tuple(hourly), tuple(weekday))
+
+    async def sessions(self, user: str, period: str = "7d") -> list[Session]:
+        """Return listening sessions, most recent first (track lists are not kept)."""
+        rows = await self._get("sessions", user=user, range=period, limit=str(SESSION_LIMIT))
+        if not isinstance(rows, list):
+            raise SpindleApiError("Invalid sessions response")
+        sessions = []
+        for row in rows:
+            if not isinstance(row, dict):
+                continue
+            seconds = field(row, "seconds", float)
+            sessions.append(Session(timestamp(row, "startedAt"), timestamp(row, "endedAt"),
+                                    field(row, "trackCount", int), round(seconds, 3) if seconds is not None else None))
+        return sessions
