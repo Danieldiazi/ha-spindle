@@ -147,7 +147,6 @@ def view(u, title):
     return {
         "title": title,
         "path": u,
-        "icon": "mdi:account-music",
         "type": "sections",
         "max_columns": 3,
         "sections": [
@@ -214,7 +213,7 @@ def view(u, title):
                 "type": "grid",
                 "column_span": 1,
                 "cards": [
-                    {"type": "heading", "heading": "Cuándo escucho", "icon": "mdi:chart-bar"},
+                    {"type": "heading", "heading": "Cuándo escucha", "icon": "mdi:chart-bar"},
                     hourly(s("hora_punta_7d"), "Por hora · 7 días"),
                     weekly(s("hora_punta_30d"), "Por día de la semana · 30 días"),
                 ],
