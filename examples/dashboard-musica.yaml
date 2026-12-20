@@ -1,0 +1,378 @@
+# Dashboard "Música" for one Spindle user (phase 4).
+# Requires: Mushroom is NOT needed; apexcharts-card (HACS) for the two bar charts.
+# Entity IDs follow Home Assistant's language when the entities were created (Spanish here).
+# Replace "alice" with your Spindle username, e.g. with search and replace.
+# Paste it in a new dashboard: Settings → Dashboards → Add → New dashboard → ⋮ → Raw configuration editor.
+title: Música
+views:
+- title: Alice
+  path: alice
+  type: sections
+  max_columns: 3
+  sections:
+  - type: grid
+    cards:
+    - type: heading
+      heading: Ahora
+      icon: mdi:music-note
+      badges:
+      - type: entity
+        entity: binary_sensor.spindle_alice_escuchando_ahora
+        show_state: true
+        color: green
+        visibility:
+        - condition: state
+          entity: binary_sensor.spindle_alice_escuchando_ahora
+          state: 'on'
+    - type: tile
+      entity: sensor.spindle_alice_ultima_cancion
+      name: Última canción
+      icon: mdi:music
+      vertical: false
+      grid_options:
+        columns: full
+    - type: tile
+      entity: sensor.spindle_alice_ultima_escucha
+      name: Última escucha
+      icon: mdi:history
+      grid_options:
+        columns: 6
+    - type: tile
+      entity: binary_sensor.spindle_alice_escuchando_ahora
+      name: Escuchando
+      icon: mdi:headphones
+      color: green
+      grid_options:
+        columns: 6
+    - type: markdown
+      content: '{%- set a = state_attr(''sensor.spindle_alice_ultima_cancion'', ''album'') -%}
+
+        {%- if a %}Álbum: **{{ a }}**{% endif %}'
+      text_only: true
+  - type: grid
+    cards:
+    - type: heading
+      heading: Últimos 7 días
+      icon: mdi:calendar-range
+    - type: tile
+      entity: sensor.spindle_alice_reproducciones_7d
+      name: Reproducciones
+      icon: mdi:play-circle-outline
+      grid_options:
+        columns: 6
+    - type: tile
+      entity: sensor.spindle_alice_tiempo_escuchado_7d
+      name: Tiempo
+      icon: mdi:timer-music-outline
+      grid_options:
+        columns: 6
+    - type: tile
+      entity: sensor.spindle_alice_artistas_distintos_7d
+      name: Artistas
+      icon: mdi:account-music-outline
+      grid_options:
+        columns: 6
+    - type: tile
+      entity: sensor.spindle_alice_albumes_distintos_7d
+      name: Álbumes
+      icon: mdi:album
+      grid_options:
+        columns: 6
+    - type: tile
+      entity: sensor.spindle_alice_hora_punta_7d
+      name: Hora punta
+      icon: mdi:clock-time-five-outline
+      grid_options:
+        columns: 6
+    - type: tile
+      entity: sensor.spindle_alice_sesiones_7d
+      name: Sesiones
+      icon: mdi:headphones
+      grid_options:
+        columns: 6
+  - type: grid
+    cards:
+    - type: heading
+      heading: Últimos 30 días
+      icon: mdi:calendar-range
+    - type: tile
+      entity: sensor.spindle_alice_reproducciones_30d
+      name: Reproducciones
+      icon: mdi:play-circle-outline
+      grid_options:
+        columns: 6
+    - type: tile
+      entity: sensor.spindle_alice_tiempo_escuchado_30d
+      name: Tiempo
+      icon: mdi:timer-music-outline
+      grid_options:
+        columns: 6
+    - type: tile
+      entity: sensor.spindle_alice_artistas_distintos_30d
+      name: Artistas
+      icon: mdi:account-music-outline
+      grid_options:
+        columns: 6
+    - type: tile
+      entity: sensor.spindle_alice_albumes_distintos_30d
+      name: Álbumes
+      icon: mdi:album
+      grid_options:
+        columns: 6
+    - type: tile
+      entity: sensor.spindle_alice_hora_punta_30d
+      name: Hora punta
+      icon: mdi:clock-time-five-outline
+      grid_options:
+        columns: 6
+    - type: tile
+      entity: sensor.spindle_alice_artista_mas_escuchado_30d
+      name: Artista top
+      icon: mdi:account-music
+      grid_options:
+        columns: 6
+  - type: grid
+    cards:
+    - type: heading
+      heading: Más escuchado · 7 días
+      icon: mdi:trophy-outline
+    - type: markdown
+      title: Artistas
+      content: '{%- set top = state_attr(''sensor.spindle_alice_artista_mas_escuchado_7d'', ''top_5'') or [] -%}
+
+        {%- if top %}
+
+        | # | Artista | Rep. | Min |
+
+        |---|---|---:|---:|
+
+        {%- for i in top %}
+
+        | {{ loop.index }} | {{ i.name }} | {{ i.plays }} | {{ i.minutes }} |
+
+        {%- endfor %}
+
+        {%- else %}
+
+        _Sin escuchas en este rango._
+
+        {%- endif %}'
+    - type: markdown
+      title: Canciones
+      content: '{%- set top = state_attr(''sensor.spindle_alice_cancion_mas_escuchada_7d'', ''top_5'') or [] -%}
+
+        {%- if top %}
+
+        | # | Canción | Artista | Rep. | Min |
+
+        |---|---|---|---:|---:|
+
+        {%- for i in top %}
+
+        | {{ loop.index }} | {{ i.name }} | {{ i.artist }} | {{ i.plays }} | {{ i.minutes }} |
+
+        {%- endfor %}
+
+        {%- else %}
+
+        _Sin escuchas en este rango._
+
+        {%- endif %}'
+    - type: markdown
+      title: Álbumes
+      content: '{%- set top = state_attr(''sensor.spindle_alice_album_mas_escuchado_7d'', ''top_5'') or [] -%}
+
+        {%- if top %}
+
+        | # | Álbum | Artista | Rep. | Min |
+
+        |---|---|---|---:|---:|
+
+        {%- for i in top %}
+
+        | {{ loop.index }} | {{ i.name }} | {{ i.artist }} | {{ i.plays }} | {{ i.minutes }} |
+
+        {%- endfor %}
+
+        {%- else %}
+
+        _Sin escuchas en este rango._
+
+        {%- endif %}'
+  - type: grid
+    cards:
+    - type: heading
+      heading: Más escuchado · 30 días
+      icon: mdi:trophy-outline
+    - type: markdown
+      title: Artistas
+      content: '{%- set top = state_attr(''sensor.spindle_alice_artista_mas_escuchado_30d'', ''top_5'') or [] -%}
+
+        {%- if top %}
+
+        | # | Artista | Rep. | Min |
+
+        |---|---|---:|---:|
+
+        {%- for i in top %}
+
+        | {{ loop.index }} | {{ i.name }} | {{ i.plays }} | {{ i.minutes }} |
+
+        {%- endfor %}
+
+        {%- else %}
+
+        _Sin escuchas en este rango._
+
+        {%- endif %}'
+    - type: markdown
+      title: Canciones
+      content: '{%- set top = state_attr(''sensor.spindle_alice_cancion_mas_escuchada_30d'', ''top_5'') or [] -%}
+
+        {%- if top %}
+
+        | # | Canción | Artista | Rep. | Min |
+
+        |---|---|---|---:|---:|
+
+        {%- for i in top %}
+
+        | {{ loop.index }} | {{ i.name }} | {{ i.artist }} | {{ i.plays }} | {{ i.minutes }} |
+
+        {%- endfor %}
+
+        {%- else %}
+
+        _Sin escuchas en este rango._
+
+        {%- endif %}'
+    - type: markdown
+      title: Álbumes
+      content: '{%- set top = state_attr(''sensor.spindle_alice_album_mas_escuchado_30d'', ''top_5'') or [] -%}
+
+        {%- if top %}
+
+        | # | Álbum | Artista | Rep. | Min |
+
+        |---|---|---|---:|---:|
+
+        {%- for i in top %}
+
+        | {{ loop.index }} | {{ i.name }} | {{ i.artist }} | {{ i.plays }} | {{ i.minutes }} |
+
+        {%- endfor %}
+
+        {%- else %}
+
+        _Sin escuchas en este rango._
+
+        {%- endif %}'
+  - type: grid
+    column_span: 1
+    cards:
+    - type: heading
+      heading: Cuándo escucha
+      icon: mdi:chart-bar
+    - type: custom:apexcharts-card
+      header:
+        show: true
+        title: Por hora · 7 días
+        show_states: false
+      graph_span: 24h
+      span:
+        start: day
+        offset: -30min
+      update_interval: 5min
+      series:
+      - entity: sensor.spindle_alice_hora_punta_7d
+        type: column
+        name: Escuchas
+        color: '#03a9f4'
+        data_generator: 'const day0 = new Date(); day0.setHours(0, 0, 0, 0);
+
+          return (entity.attributes.hourly_plays || []).map((v, h) => [day0.getTime() + h * 3600000, v]);'
+      apex_config:
+        xaxis:
+          labels:
+            format: HH
+        yaxis:
+          min: 0
+          forceNiceScale: true
+        tooltip:
+          x:
+            format: HH:00
+        legend:
+          show: false
+      grid_options:
+        columns: full
+        rows: 5
+    - type: custom:apexcharts-card
+      header:
+        show: true
+        title: Por día de la semana · 30 días
+        show_states: false
+      graph_span: 7d
+      span:
+        start: isoWeek
+        offset: -12h
+      update_interval: 5min
+      series:
+      - entity: sensor.spindle_alice_hora_punta_30d
+        type: column
+        name: Escuchas
+        color: '#ff9800'
+        data_generator: 'const d = new Date(); const monday = new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay()
+          + 6) % 7));
+
+          return (entity.attributes.weekday_plays || []).map((v, i) => [monday.getTime() + i * 86400000, v]);'
+      apex_config:
+        xaxis:
+          labels:
+            format: ddd
+          tickAmount: 7
+        yaxis:
+          min: 0
+          forceNiceScale: true
+        tooltip:
+          x:
+            format: dddd
+        legend:
+          show: false
+      grid_options:
+        columns: full
+        rows: 5
+  - type: grid
+    column_span: 3
+    cards:
+    - type: heading
+      heading: Evolución
+      icon: mdi:chart-line
+    - type: statistics-graph
+      title: Reproducciones (ventana de 7 y 30 días)
+      chart_type: line
+      period: day
+      days_to_show: 30
+      stat_types:
+      - max
+      entities:
+      - entity: sensor.spindle_alice_reproducciones_7d
+        name: 7 días
+      - entity: sensor.spindle_alice_reproducciones_30d
+        name: 30 días
+      grid_options:
+        columns: 12
+        rows: 5
+    - type: statistics-graph
+      title: Tiempo escuchado (ventana de 7 días)
+      chart_type: bar
+      period: day
+      days_to_show: 30
+      stat_types:
+      - max
+      entities:
+      - entity: sensor.spindle_alice_tiempo_escuchado_7d
+        name: 7 días
+      grid_options:
+        columns: 12
+        rows: 5
+

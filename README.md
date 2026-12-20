@@ -128,6 +128,10 @@ response_variable: stats
 
 Compara los valores con los de Spindle para el mismo usuario y rango. Reproduce una canción y espera al siguiente sondeo (cada cinco minutos por defecto). Una cuenta sin escuchas tendrá ambos sensores de última escucha sin valor. Si desaparece una cuenta, sus entidades pasarán a no disponibles.
 
+### Dashboard de ejemplo
+
+[`examples/dashboard-musica.yaml`](examples/dashboard-musica.yaml) es un dashboard completo para un usuario hecho solo con tarjetas nativas y [apexcharts-card](https://github.com/RomRider/apexcharts-card): última escucha y «Escuchando ahora», resúmenes de 7 y 30 días, top 5 de artistas, canciones y álbumes, escuchas por hora y por día de la semana, y evolución con estadísticas a largo plazo. Sustituye `alice` por tu usuario y pégalo en el editor de configuración en bruto de un dashboard nuevo. Los entity_id del ejemplo están en español; si tu Home Assistant creó las entidades en otro idioma, ajústalos.
+
 ### Problemas frecuentes
 
 - **Spindle no aparece en «Añadir integración»:** la carpeta tiene que ser `custom_components/spindle/` con `manifest.json` directamente dentro (no `custom_components/ha-spindle-main/…`). Reinicia Home Assistant después de copiarla.
@@ -266,6 +270,10 @@ response_variable: stats
 ```
 
 Compare values against Spindle for the same user and period. Play a track and wait for the next poll (five minutes by default). Both last-listen sensors are unknown for accounts without any plays. When an account disappears, its entities become unavailable.
+
+### Example dashboard
+
+[`examples/dashboard-musica.yaml`](examples/dashboard-musica.yaml) is a complete dashboard for one user built only with native cards and [apexcharts-card](https://github.com/RomRider/apexcharts-card): last play and "Listening now", 7- and 30-day summaries, top 5 artists, tracks and albums, plays per hour and per weekday, and long-term trends. Replace `alice` with your username and paste it into the raw configuration editor of a new dashboard. The example's entity IDs are Spanish; adjust them if Home Assistant created the entities in another language.
 
 ### Troubleshooting
 
