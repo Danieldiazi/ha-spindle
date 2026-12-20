@@ -255,7 +255,6 @@ def view(u, title):
 
 users = sys.argv[1].split(",")
 cfg = {"title": "Música", "views": [view(u, u.capitalize()) for u in users]}
-import yaml
 
 if len(sys.argv) > 2 and sys.argv[2] == "yaml":
     print(yaml.safe_dump(cfg, allow_unicode=True, sort_keys=False, width=120))
