@@ -1,4 +1,5 @@
 """Diagnostics redaction and diagnostic entities."""
+
 from datetime import UTC, datetime
 import json
 from unittest.mock import patch
@@ -15,17 +16,22 @@ TOKEN = "secret-token-9f8e7d6c5b4a39281706"
 
 
 async def test_diagnostics_hide_secrets_and_listening_data(hass: HomeAssistant):
-    entry = MockConfigEntry(domain="spindle", data={"url": URL, "token": TOKEN, "mode": "selected",
-                                                    "accounts": ["alice"]},
-                            options={"mode": "selected", "accounts": ["alice"], "ranges": ["7d"],
-                                     "interval": 5, "listening_threshold": 10})
+    entry = MockConfigEntry(
+        domain="spindle",
+        data={"url": URL, "token": TOKEN, "mode": "selected", "accounts": ["alice"]},
+        options={"mode": "selected", "accounts": ["alice"], "ranges": ["7d"], "interval": 5, "listening_threshold": 10},
+    )
     entry.add_to_hass(hass)
     with (
         patch.object(SpindleApiClient, "users", return_value=Users(("alice", "bob"), "alice")),
         patch.object(SpindleApiClient, "totals", return_value=Totals(1, 60, 1, 1, 1)),
-        patch.object(SpindleApiClient, "last_play",
-                     return_value=Play("trk42", "Secret Song", "Secret Artist", "Secret Album",
-                                       datetime(2026, 1, 5, tzinfo=UTC))),
+        patch.object(
+            SpindleApiClient,
+            "last_play",
+            return_value=Play(
+                "trk42", "Secret Song", "Secret Artist", "Secret Album", datetime(2026, 1, 5, tzinfo=UTC)
+            ),
+        ),
     ):
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()

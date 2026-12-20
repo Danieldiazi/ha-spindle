@@ -38,7 +38,7 @@ Work in the agreed order: basic integration, complete entities and configuration
 
 ## Tests and completion criteria
 
-Use the Python version in CI (currently 3.14), install `pytest-homeassistant-custom-component`, and run `python -m pytest -q`. Mock the API client or HTTP boundary. Use real Home Assistant setup and registries in platform tests and keep all listening data synthetic.
+Use the Python version in CI (currently 3.14) and `pip install -r requirements-test.txt`. Before committing run `ruff check custom_components tests`, `ruff format --check custom_components tests` and `python -m pytest -q --cov=custom_components/spindle --cov-fail-under=95`; CI enforces all three. Mock the API client or HTTP boundary (`aioclient_mock` for transport tests). Use real Home Assistant setup and registries in platform tests and keep all listening data synthetic. Third-party GitHub Actions are pinned to commit SHAs and updated by Dependabot.
 
 | Area | Coverage to maintain as features are added |
 | --- | --- |

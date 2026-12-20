@@ -1,5 +1,5 @@
 """Read-only asynchronous Spindle client."""
-import asyncio
+
 from dataclasses import dataclass
 from datetime import UTC, datetime
 import logging
@@ -120,8 +120,11 @@ class SpindleApiClient:
         url = f"{self.base_url}{path}" if path.startswith("/") else f"{self.base_url}/api/{path}"
         try:
             async with self._session.get(
-                url, params=params, headers=self._headers,
-                timeout=aiohttp.ClientTimeout(total=10), allow_redirects=False,
+                url,
+                params=params,
+                headers=self._headers,
+                timeout=aiohttp.ClientTimeout(total=10),
+                allow_redirects=False,
             ) as response:
                 if response.status in (401, 403):
                     raise SpindleAuthError
@@ -131,7 +134,7 @@ class SpindleApiClient:
                     return await response.json(content_type=None)
                 except (ValueError, UnicodeError) as err:
                     raise SpindleApiError("Invalid JSON") from err
-        except (aiohttp.ClientError, asyncio.TimeoutError) as err:
+        except (TimeoutError, aiohttp.ClientError) as err:
             raise SpindleConnectionError from err
 
     async def users(self) -> Users:
@@ -147,9 +150,13 @@ class SpindleApiClient:
         if not isinstance(row, dict):
             raise SpindleApiError("Invalid totals response")
         seconds = field(row, "seconds", float)
-        return Totals(field(row, "plays", int), round(seconds, 3) if seconds is not None else None,
-                      field(row, "distinctArtists", int), field(row, "distinctAlbums", int),
-                      field(row, "distinctTracks", int))
+        return Totals(
+            field(row, "plays", int),
+            round(seconds, 3) if seconds is not None else None,
+            field(row, "distinctArtists", int),
+            field(row, "distinctAlbums", int),
+            field(row, "distinctTracks", int),
+        )
 
     async def last_play(self, user: str) -> Play | None:
         plays = await self.recent(user, 1)
@@ -160,9 +167,17 @@ class SpindleApiClient:
         rows = await self._get("recent", user=user, limit=str(limit))
         if not isinstance(rows, list) or (rows and not isinstance(rows[0], dict)):
             raise SpindleApiError("Invalid recent response")
-        return [Play(field(row, "id", str), field(row, "title", str), field(row, "artist", str),
-                     field(row, "album", str), timestamp(row, "playedAt"))
-                for row in rows[:limit] if isinstance(row, dict)]
+        return [
+            Play(
+                field(row, "id", str),
+                field(row, "title", str),
+                field(row, "artist", str),
+                field(row, "album", str),
+                timestamp(row, "playedAt"),
+            )
+            for row in rows[:limit]
+            if isinstance(row, dict)
+        ]
 
     async def tops(self, user: str, period: str, kind: str, limit: int = TOP_LIMIT) -> list[TopItem]:
         """Return the most played artists, tracks or albums, most played first."""
@@ -180,16 +195,29 @@ class SpindleApiClient:
             seconds = round(seconds, 3) if seconds is not None else None
             if kind == "artists":
                 cover = row.get("image") or row.get("coverArt")
-                items.append(TopItem(field(row, "name", str), None, field(row, "plays", int), seconds,
-                                     cover if isinstance(cover, str) else None))
+                items.append(
+                    TopItem(
+                        field(row, "name", str),
+                        None,
+                        field(row, "plays", int),
+                        seconds,
+                        cover if isinstance(cover, str) else None,
+                    )
+                )
             elif kind == "tracks":
                 cover = field(row, "id", str) if row.get("hasCoverArt") is True else None
-                items.append(TopItem(field(row, "title", str), field(row, "artist", str),
-                                     field(row, "plays", int), seconds, cover))
+                items.append(
+                    TopItem(
+                        field(row, "title", str), field(row, "artist", str), field(row, "plays", int), seconds, cover
+                    )
+                )
             else:
                 cover = field(row, "albumId", str) if row.get("hasCoverArt") is True else None
-                items.append(TopItem(field(row, "name", str), field(row, "artist", str),
-                                     field(row, "plays", int), seconds, cover))
+                items.append(
+                    TopItem(
+                        field(row, "name", str), field(row, "artist", str), field(row, "plays", int), seconds, cover
+                    )
+                )
         return items
 
     async def heatmap(self, user: str, period: str, tz_offset: int) -> Heatmap:
@@ -209,8 +237,11 @@ class SpindleApiClient:
             if not isinstance(row, dict):
                 continue
             day, hour, plays = row.get("weekday"), row.get("hour"), row.get("plays")
-            if not all(type(v) is int for v in (day, hour, plays)) or not (0 <= day <= 6 and 0 <= hour <= 23) \
-                    or plays < 0:
+            if (
+                not all(type(v) is int for v in (day, hour, plays))
+                or not (0 <= day <= 6 and 0 <= hour <= 23)
+                or plays < 0
+            ):
                 _LOGGER.debug("Skipping an invalid heatmap cell")
                 continue
             hourly[hour] += plays
@@ -227,8 +258,14 @@ class SpindleApiClient:
             if not isinstance(row, dict):
                 continue
             seconds = field(row, "seconds", float)
-            sessions.append(Session(timestamp(row, "startedAt"), timestamp(row, "endedAt"),
-                                    field(row, "trackCount", int), round(seconds, 3) if seconds is not None else None))
+            sessions.append(
+                Session(
+                    timestamp(row, "startedAt"),
+                    timestamp(row, "endedAt"),
+                    field(row, "trackCount", int),
+                    round(seconds, 3) if seconds is not None else None,
+                )
+            )
         return sessions
 
     async def health(self) -> bool:

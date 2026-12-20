@@ -1,10 +1,11 @@
 """spindle.get_stats response action."""
+
 from datetime import UTC, datetime
 from unittest.mock import patch
 
-import pytest
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
+import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.spindle.api import Play, SpindleApiClient, SpindleConnectionError, Totals, Users
@@ -14,14 +15,16 @@ URL = "http://spindle.invalid:3590"
 
 @pytest.fixture
 async def entry(hass: HomeAssistant):
-    entry = MockConfigEntry(domain="spindle", data={"url": URL, "token": "", "mode": "selected",
-                                                    "accounts": ["alice"]})
+    entry = MockConfigEntry(domain="spindle", data={"url": URL, "token": "", "mode": "selected", "accounts": ["alice"]})
     entry.add_to_hass(hass)
     with (
         patch.object(SpindleApiClient, "users", return_value=Users(("alice", "bob"), "alice")),
         patch.object(SpindleApiClient, "totals", return_value=Totals(1, 60, 1, 1, 1)),
-        patch.object(SpindleApiClient, "last_play",
-                     return_value=Play("a1", "Song", "Artist", "Album", datetime(2026, 1, 5, tzinfo=UTC))),
+        patch.object(
+            SpindleApiClient,
+            "last_play",
+            return_value=Play("a1", "Song", "Artist", "Album", datetime(2026, 1, 5, tzinfo=UTC)),
+        ),
     ):
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
@@ -30,7 +33,8 @@ async def entry(hass: HomeAssistant):
 
 async def _call(hass, entry, **data):
     return await hass.services.async_call(
-        "spindle", "get_stats", {"config_entry_id": entry.entry_id, **data}, blocking=True, return_response=True)
+        "spindle", "get_stats", {"config_entry_id": entry.entry_id, **data}, blocking=True, return_response=True
+    )
 
 
 async def test_get_stats_types(hass, entry):
@@ -61,8 +65,13 @@ async def test_get_stats_privacy_and_errors(hass, entry):
         assert err.value.translation_key == "user_not_authorised"
         raw.assert_not_called()
     with pytest.raises(ServiceValidationError):
-        await hass.services.async_call("spindle", "get_stats", {"config_entry_id": "missing", "user": "alice",
-                                                                "type": "totals"}, blocking=True, return_response=True)
+        await hass.services.async_call(
+            "spindle",
+            "get_stats",
+            {"config_entry_id": "missing", "user": "alice", "type": "totals"},
+            blocking=True,
+            return_response=True,
+        )
     with patch.object(SpindleApiClient, "raw", side_effect=SpindleConnectionError):
         with pytest.raises(HomeAssistantError) as err:
             await _call(hass, entry, user="alice", type="totals")

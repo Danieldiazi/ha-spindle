@@ -1,4 +1,5 @@
 """Set up the Spindle integration."""
+
 import logging
 
 from homeassistant.config_entries import ConfigEntry

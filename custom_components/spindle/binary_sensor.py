@@ -1,4 +1,5 @@
 """Whether each listener is playing music right now."""
+
 from datetime import datetime, timedelta
 
 from homeassistant.components.binary_sensor import BinarySensorEntity
@@ -45,8 +46,12 @@ class SpindleListeningNow(CoordinatorEntity, BinarySensorEntity):
         self.user = user
         identity = f"{entry.entry_id}:{user}"
         self._attr_unique_id = f"{identity}:current:listening_now"
-        self._attr_device_info = DeviceInfo(identifiers={(DOMAIN, identity)}, name=f"Spindle – {user}",
-                                            manufacturer="Spindle", configuration_url=entry.data["url"])
+        self._attr_device_info = DeviceInfo(
+            identifiers={(DOMAIN, identity)},
+            name=f"Spindle – {user}",
+            manufacturer="Spindle",
+            configuration_url=entry.data["url"],
+        )
         self._threshold = timedelta(minutes=entry.runtime_data.settings.threshold)
         self._unsub_timer: CALLBACK_TYPE | None = None
 

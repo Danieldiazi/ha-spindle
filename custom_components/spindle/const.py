@@ -1,4 +1,5 @@
 """Constants for Spindle."""
+
 DOMAIN = "spindle"
 
 CONF_MODE = "mode"
@@ -24,4 +25,3 @@ MAX_INTERVAL = 1440
 DEFAULT_THRESHOLD = 10
 MIN_THRESHOLD = 1
 MAX_THRESHOLD = 240
-

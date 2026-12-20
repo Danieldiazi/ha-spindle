@@ -1,4 +1,5 @@
 """Repair issues: offer to enable listeners that appeared after setup."""
+
 from __future__ import annotations
 
 from homeassistant import data_entry_flow
@@ -37,14 +38,20 @@ def async_update_new_user_issues(hass: HomeAssistant, entry, server_users: tuple
         if user in known_set or settings.mode == MODE_ALL or settings.authorises(user):
             continue
         ir.async_create_issue(
-            hass, DOMAIN, issue_id(entry.entry_id, user),
-            is_fixable=True, is_persistent=False, severity=ir.IssueSeverity.WARNING,
-            translation_key="new_user", translation_placeholders={"user": user},
+            hass,
+            DOMAIN,
+            issue_id(entry.entry_id, user),
+            is_fixable=True,
+            is_persistent=False,
+            severity=ir.IssueSeverity.WARNING,
+            translation_key="new_user",
+            translation_placeholders={"user": user},
             data={"entry_id": entry.entry_id, "user": user},
         )
     if set(server_users) - known_set:
         hass.config_entries.async_update_entry(
-            entry, data={**entry.data, KNOWN_USERS: sorted(known_set | set(server_users))})
+            entry, data={**entry.data, KNOWN_USERS: sorted(known_set | set(server_users))}
+        )
 
 
 class EnableUserFlow(ConfirmRepairFlow):
@@ -60,10 +67,14 @@ class EnableUserFlow(ConfirmRepairFlow):
             entry = self.hass.config_entries.async_get_entry(self._entry_id)
             if entry is not None:
                 settings = entry_settings(entry)
-                options = {**entry.options, CONF_MODE: MODE_SELECTED,
-                           CONF_ACCOUNTS: sorted({*settings.accounts, self._user}),
-                           "ranges": list(settings.ranges), "interval": settings.interval,
-                           "listening_threshold": settings.threshold}
+                options = {
+                    **entry.options,
+                    CONF_MODE: MODE_SELECTED,
+                    CONF_ACCOUNTS: sorted({*settings.accounts, self._user}),
+                    "ranges": list(settings.ranges),
+                    "interval": settings.interval,
+                    "listening_threshold": settings.threshold,
+                }
                 self.hass.config_entries.async_update_entry(entry, options=options)
                 self.hass.config_entries.async_schedule_reload(entry.entry_id)
             return self.async_create_entry(data={})

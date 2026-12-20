@@ -1,6 +1,4 @@
 """Configure a read-only Spindle connection."""
-import voluptuous as vol
-from yarl import URL
 
 from collections.abc import Mapping
 from typing import Any
@@ -9,6 +7,8 @@ from homeassistant import config_entries
 from homeassistant.core import callback
 from homeassistant.helpers import selector
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+import voluptuous as vol
+from yarl import URL
 
 from .api import SpindleApiClient, SpindleApiError, SpindleAuthError, SpindleConnectionError
 from .const import (
@@ -33,8 +33,14 @@ from .settings import entry_settings
 
 def normalize_url(value: str) -> str:
     url = URL(value.strip())
-    if (url.scheme not in {"http", "https"} or not url.host or url.user is not None
-            or url.password is not None or url.query_string or url.fragment):
+    if (
+        url.scheme not in {"http", "https"}
+        or not url.host
+        or url.user is not None
+        or url.password is not None
+        or url.query_string
+        or url.fragment
+    ):
         raise ValueError("Invalid server URL")
     return str(url).rstrip("/")
 
@@ -67,10 +73,14 @@ class SpindleFlow(config_entries.ConfigFlow, domain=DOMAIN):
             else:
                 self.connection = {"url": url, "token": token}
                 return await self.async_step_users()
-        schema = vol.Schema({
-            vol.Required("url"): str,
-            vol.Optional("token"): selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)),
-        })
+        schema = vol.Schema(
+            {
+                vol.Required("url"): str,
+                vol.Optional("token"): selector.TextSelector(
+                    selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)
+                ),
+            }
+        )
         return self.async_show_form(step_id="user", data_schema=schema, errors=errors)
 
     async def async_step_reauth(self, entry_data: Mapping[str, Any]):
@@ -93,10 +103,13 @@ class SpindleFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 errors["base"] = "unknown"
             else:
                 return self.async_update_reload_and_abort(entry, data_updates={"token": token})
-        schema = vol.Schema({
-            vol.Optional("token"): selector.TextSelector(
-                selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)),
-        })
+        schema = vol.Schema(
+            {
+                vol.Optional("token"): selector.TextSelector(
+                    selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)
+                ),
+            }
+        )
         return self.async_show_form(step_id="reauth_confirm", data_schema=schema, errors=errors)
 
     async def async_step_reconfigure(self, user_input=None):
@@ -109,8 +122,10 @@ class SpindleFlow(config_entries.ConfigFlow, domain=DOMAIN):
             except ValueError:
                 errors["url"] = "invalid_url"
             else:
-                if any(other.entry_id != entry.entry_id and other.data.get("url") == url
-                       for other in self._async_current_entries(include_ignore=False)):
+                if any(
+                    other.entry_id != entry.entry_id and other.data.get("url") == url
+                    for other in self._async_current_entries(include_ignore=False)
+                ):
                     errors["url"] = "already_configured"
                 else:
                     # An empty field keeps the stored token; use reauth to clear it.
@@ -125,14 +140,16 @@ class SpindleFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     except SpindleApiError:
                         errors["base"] = "unknown"
                     else:
-                        return self.async_update_reload_and_abort(
-                            entry, data_updates={"url": url, "token": token})
+                        return self.async_update_reload_and_abort(entry, data_updates={"url": url, "token": token})
         suggested = user_input["url"] if user_input else entry.data["url"]
-        schema = vol.Schema({
-            vol.Required("url", default=suggested): str,
-            vol.Optional("token"): selector.TextSelector(
-                selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)),
-        })
+        schema = vol.Schema(
+            {
+                vol.Required("url", default=suggested): str,
+                vol.Optional("token"): selector.TextSelector(
+                    selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)
+                ),
+            }
+        )
         return self.async_show_form(step_id="reconfigure", data_schema=schema, errors=errors)
 
     def _finish(self, mode, accounts=()):
@@ -153,9 +170,13 @@ class SpindleFlow(config_entries.ConfigFlow, domain=DOMAIN):
             if self.users.default:
                 return self._finish(mode, [self.users.default])
             errors["mode"] = "missing_default"
-        schema = vol.Schema({vol.Required("mode", default="default"): selector.SelectSelector(
-            selector.SelectSelectorConfig(options=["default", "selected", "all"], translation_key="mode")
-        )})
+        schema = vol.Schema(
+            {
+                vol.Required("mode", default="default"): selector.SelectSelector(
+                    selector.SelectSelectorConfig(options=["default", "selected", "all"], translation_key="mode")
+                )
+            }
+        )
         return self.async_show_form(step_id="users", data_schema=schema, errors=errors)
 
     async def async_step_accounts(self, user_input=None):
@@ -166,17 +187,26 @@ class SpindleFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 return self._finish("selected", names)
             errors["accounts"] = "choose_accounts"
         defaults = [self.users.default] if self.users.default else []
-        schema = vol.Schema({vol.Required("accounts", default=defaults): selector.SelectSelector(
-            selector.SelectSelectorConfig(options=list(self.users.names), multiple=True)
-        )})
+        schema = vol.Schema(
+            {
+                vol.Required("accounts", default=defaults): selector.SelectSelector(
+                    selector.SelectSelectorConfig(options=list(self.users.names), multiple=True)
+                )
+            }
+        )
         return self.async_show_form(step_id="accounts", data_schema=schema, errors=errors)
 
 
 def _number(minimum: int, maximum: int) -> selector.NumberSelector:
-    return selector.NumberSelector(selector.NumberSelectorConfig(
-        min=minimum, max=maximum, step=1, mode=selector.NumberSelectorMode.BOX,
-        unit_of_measurement="min",
-    ))
+    return selector.NumberSelector(
+        selector.NumberSelectorConfig(
+            min=minimum,
+            max=maximum,
+            step=1,
+            mode=selector.NumberSelectorMode.BOX,
+            unit_of_measurement="min",
+        )
+    )
 
 
 class SpindleOptionsFlow(config_entries.OptionsFlowWithReload):
@@ -187,8 +217,9 @@ class SpindleOptionsFlow(config_entries.OptionsFlowWithReload):
         self._users = None
 
     async def _fetch_users(self, errors: dict) -> bool:
-        api = SpindleApiClient(self.config_entry.data["url"], self.config_entry.data.get("token", ""),
-                               async_get_clientsession(self.hass))
+        api = SpindleApiClient(
+            self.config_entry.data["url"], self.config_entry.data.get("token", ""), async_get_clientsession(self.hass)
+        )
         try:
             self._users = await api.users()
         except SpindleAuthError:
@@ -240,16 +271,18 @@ class SpindleOptionsFlow(config_entries.OptionsFlowWithReload):
                 CONF_INTERVAL: current.interval,
                 CONF_THRESHOLD: current.threshold,
             }
-        schema = vol.Schema({
-            vol.Required(CONF_MODE, default=defaults[CONF_MODE]): selector.SelectSelector(
-                selector.SelectSelectorConfig(options=list(MODES), translation_key="mode")
-            ),
-            vol.Required(CONF_RANGES, default=defaults[CONF_RANGES]): selector.SelectSelector(
-                selector.SelectSelectorConfig(options=list(ALL_RANGES), multiple=True, translation_key="range")
-            ),
-            vol.Required(CONF_INTERVAL, default=defaults[CONF_INTERVAL]): _number(MIN_INTERVAL, MAX_INTERVAL),
-            vol.Required(CONF_THRESHOLD, default=defaults[CONF_THRESHOLD]): _number(MIN_THRESHOLD, MAX_THRESHOLD),
-        })
+        schema = vol.Schema(
+            {
+                vol.Required(CONF_MODE, default=defaults[CONF_MODE]): selector.SelectSelector(
+                    selector.SelectSelectorConfig(options=list(MODES), translation_key="mode")
+                ),
+                vol.Required(CONF_RANGES, default=defaults[CONF_RANGES]): selector.SelectSelector(
+                    selector.SelectSelectorConfig(options=list(ALL_RANGES), multiple=True, translation_key="range")
+                ),
+                vol.Required(CONF_INTERVAL, default=defaults[CONF_INTERVAL]): _number(MIN_INTERVAL, MAX_INTERVAL),
+                vol.Required(CONF_THRESHOLD, default=defaults[CONF_THRESHOLD]): _number(MIN_THRESHOLD, MAX_THRESHOLD),
+            }
+        )
         return self.async_show_form(step_id="init", data_schema=schema, errors=errors)
 
     async def async_step_accounts(self, user_input=None):
@@ -263,7 +296,11 @@ class SpindleOptionsFlow(config_entries.OptionsFlowWithReload):
         current = [n for n in entry_settings(self.config_entry).accounts if n in names]
         if not current and self._users.default:
             current = [self._users.default]
-        schema = vol.Schema({vol.Required(CONF_ACCOUNTS, default=current): selector.SelectSelector(
-            selector.SelectSelectorConfig(options=names, multiple=True)
-        )})
+        schema = vol.Schema(
+            {
+                vol.Required(CONF_ACCOUNTS, default=current): selector.SelectSelector(
+                    selector.SelectSelectorConfig(options=names, multiple=True)
+                )
+            }
+        )
         return self.async_show_form(step_id="accounts", data_schema=schema, errors=errors)

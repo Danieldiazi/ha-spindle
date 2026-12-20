@@ -1,4 +1,5 @@
 """Per-user event entity fired for each new play."""
+
 from homeassistant.components.event import EventEntity
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.device_registry import DeviceInfo
@@ -37,8 +38,12 @@ class SpindleNewPlay(CoordinatorEntity, EventEntity):
         self.user = user
         identity = f"{entry.entry_id}:{user}"
         self._attr_unique_id = f"{identity}:current:new_play"
-        self._attr_device_info = DeviceInfo(identifiers={(DOMAIN, identity)}, name=f"Spindle – {user}",
-                                            manufacturer="Spindle", configuration_url=entry.data["url"])
+        self._attr_device_info = DeviceInfo(
+            identifiers={(DOMAIN, identity)},
+            name=f"Spindle – {user}",
+            manufacturer="Spindle",
+            configuration_url=entry.data["url"],
+        )
 
     @property
     def available(self) -> bool:

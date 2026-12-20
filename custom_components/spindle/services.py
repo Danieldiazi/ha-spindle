@@ -1,13 +1,13 @@
 """spindle.get_stats: return Spindle's JSON for scripts and templates."""
-from __future__ import annotations
 
-import voluptuous as vol
+from __future__ import annotations
 
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant, ServiceCall, ServiceResponse, SupportsResponse
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.util import dt as dt_util
+import voluptuous as vol
 
 from .api import TOP_KINDS, SpindleApiError, SpindleAuthError
 from .const import ALL_RANGES, DOMAIN
@@ -15,12 +15,14 @@ from .const import ALL_RANGES, DOMAIN
 SERVICE_GET_STATS = "get_stats"
 STAT_TYPES = ("totals", "tops", "sessions", "heatmap")
 
-SCHEMA = vol.Schema({
-    vol.Required("config_entry_id"): cv.string,
-    vol.Required("user"): cv.string,
-    vol.Optional("range", default="7d"): vol.In(ALL_RANGES),
-    vol.Required("type"): vol.In(STAT_TYPES),
-})
+SCHEMA = vol.Schema(
+    {
+        vol.Required("config_entry_id"): cv.string,
+        vol.Required("user"): cv.string,
+        vol.Optional("range", default="7d"): vol.In(ALL_RANGES),
+        vol.Required("type"): vol.In(STAT_TYPES),
+    }
+)
 
 
 def async_setup_services(hass: HomeAssistant) -> None:
@@ -34,8 +36,11 @@ def async_setup_services(hass: HomeAssistant) -> None:
         user, period, kind = call.data["user"], call.data["range"], call.data["type"]
         # Privacy: never query a listener this entry is not authorised for.
         if not coordinator.settings.authorises(user):
-            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="user_not_authorised",
-                                         translation_placeholders={"user": user})
+            raise ServiceValidationError(
+                translation_domain=DOMAIN,
+                translation_key="user_not_authorised",
+                translation_placeholders={"user": user},
+            )
         api = coordinator.api
         try:
             if kind == "tops":
@@ -53,5 +58,6 @@ def async_setup_services(hass: HomeAssistant) -> None:
             raise HomeAssistantError(translation_domain=DOMAIN, translation_key="request_failed") from err
         return {"user": user, "range": period, "type": kind, "data": data}
 
-    hass.services.async_register(DOMAIN, SERVICE_GET_STATS, get_stats, schema=SCHEMA,
-                                 supports_response=SupportsResponse.ONLY)
+    hass.services.async_register(
+        DOMAIN, SERVICE_GET_STATS, get_stats, schema=SCHEMA, supports_response=SupportsResponse.ONLY
+    )

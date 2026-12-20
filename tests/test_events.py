@@ -1,4 +1,5 @@
 """New-play events: bus event, event entity, deduplication and persistence."""
+
 from datetime import UTC, datetime, timedelta
 from unittest.mock import patch
 
@@ -39,8 +40,7 @@ async def _refresh(hass, entry, history):
 
 async def test_events_dedup_and_restart(hass: HomeAssistant, hass_storage):
     events = async_capture_events(hass, EVENT_NEW_PLAY)
-    entry = MockConfigEntry(domain="spindle", data={"url": URL, "token": "", "mode": "selected",
-                                                    "accounts": ["alice"]})
+    entry = MockConfigEntry(domain="spindle", data={"url": URL, "token": "", "mode": "selected", "accounts": ["alice"]})
     entry.add_to_hass(hass)
     history = {"alice": [play("a1", 0)], "bob": [play("b1", 0)]}
     await _setup(hass, entry, history)
@@ -54,8 +54,14 @@ async def test_events_dedup_and_restart(hass: HomeAssistant, hass_storage):
         ("a1", (T0 + timedelta(minutes=7)).isoformat()),
         ("a2", (T0 + timedelta(minutes=7)).isoformat()),
     ]
-    assert events[0].data == {"user": "alice", "track_id": "a1", "title": "Title a1", "artist": "Artist A",
-                              "album": "Album Alpha", "played_at": (T0 + timedelta(minutes=3)).isoformat()}
+    assert events[0].data == {
+        "user": "alice",
+        "track_id": "a1",
+        "title": "Title a1",
+        "artist": "Artist A",
+        "album": "Album Alpha",
+        "played_at": (T0 + timedelta(minutes=3)).isoformat(),
+    }
     entity_id = er.async_get(hass).async_get_entity_id("event", "spindle", f"{entry.entry_id}:alice:current:new_play")
     state = hass.states.get(entity_id)
     assert state.attributes["event_type"] == "new_play"

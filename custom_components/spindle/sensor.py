@@ -1,10 +1,10 @@
 """Spindle listening statistics."""
+
 from datetime import datetime
 
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
-from homeassistant.const import UnitOfTime
+from homeassistant.const import EntityCategory, UnitOfTime
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.const import EntityCategory
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
@@ -24,10 +24,16 @@ async def async_setup_entry(hass: HomeAssistant, entry: SpindleEntry, async_add_
     def add_new_users() -> None:
         new = set(coordinator.data).difference(known)
         for name in sorted(new):
-            entities = [SpindleSensor(entry, name, key, period) for period in coordinator.settings.ranges
-                        for key in ("plays", "seconds", "artists", "albums", "tracks")]
-            entities += [SpindleTopSensor(entry, name, kind, period) for period in coordinator.settings.ranges
-                         for kind in TOP_KINDS]
+            entities = [
+                SpindleSensor(entry, name, key, period)
+                for period in coordinator.settings.ranges
+                for key in ("plays", "seconds", "artists", "albums", "tracks")
+            ]
+            entities += [
+                SpindleTopSensor(entry, name, kind, period)
+                for period in coordinator.settings.ranges
+                for kind in TOP_KINDS
+            ]
             entities += [SpindlePeakHourSensor(entry, name, period) for period in coordinator.settings.ranges]
             entities.append(SpindleSessionsSensor(entry, name))
             entities.append(SpindleSensor(entry, name, "last_track"))
@@ -58,8 +64,12 @@ class SpindleSensor(CoordinatorEntity, SensorEntity):
             )
             if period != "all":
                 self._attr_translation_placeholders = {"period": RANGE_LABELS[period]}
-        self._attr_device_info = DeviceInfo(identifiers={(DOMAIN, identity)}, name=f"Spindle – {user}",
-                                            manufacturer="Spindle", configuration_url=entry.data["url"])
+        self._attr_device_info = DeviceInfo(
+            identifiers={(DOMAIN, identity)},
+            name=f"Spindle – {user}",
+            manufacturer="Spindle",
+            configuration_url=entry.data["url"],
+        )
         if key == "tracks":
             self._attr_entity_registry_enabled_default = False
         if key == "last_played_at":
@@ -73,8 +83,9 @@ class SpindleSensor(CoordinatorEntity, SensorEntity):
     @property
     def available(self) -> bool:
         snapshot = self.coordinator.data.get(self.user)
-        return bool(super().available and snapshot and
-                    (self.period in snapshot.totals if self.period else snapshot.recent_ok))
+        return bool(
+            super().available and snapshot and (self.period in snapshot.totals if self.period else snapshot.recent_ok)
+        )
 
     @property
     def native_value(self) -> str | int | float | datetime | None:
@@ -95,8 +106,13 @@ class SpindleSensor(CoordinatorEntity, SensorEntity):
         snapshot = self.coordinator.data.get(self.user)
         if self.key != "last_track" or not snapshot or not (play := snapshot.last):
             return None
-        return {"track_id": play.track_id, "title": play.title, "artist": play.artist,
-                "album": play.album, "played_at": play.played_at.isoformat() if play.played_at else None}
+        return {
+            "track_id": play.track_id,
+            "title": play.title,
+            "artist": play.artist,
+            "album": play.album,
+            "played_at": play.played_at.isoformat() if play.played_at else None,
+        }
 
 
 TOP_KEYS = {"artists": "top_artist", "tracks": "top_track", "albums": "top_album"}
@@ -125,8 +141,12 @@ class SpindleTopSensor(CoordinatorEntity, SensorEntity):
         self._attr_translation_key = f"{key}_all" if period == "all" else key
         if period != "all":
             self._attr_translation_placeholders = {"period": RANGE_LABELS[period]}
-        self._attr_device_info = DeviceInfo(identifiers={(DOMAIN, identity)}, name=f"Spindle – {user}",
-                                            manufacturer="Spindle", configuration_url=entry.data["url"])
+        self._attr_device_info = DeviceInfo(
+            identifiers={(DOMAIN, identity)},
+            name=f"Spindle – {user}",
+            manufacturer="Spindle",
+            configuration_url=entry.data["url"],
+        )
 
     def _items(self) -> list[TopItem] | None:
         snapshot = self.coordinator.data.get(self.user)
@@ -156,8 +176,13 @@ class SpindleTopSensor(CoordinatorEntity, SensorEntity):
         if self.kind != "artists":
             attributes["artist"] = first.artist if first else None
         attributes["top_5"] = [
-            {"name": item.name, "artist": item.artist, "plays": item.plays,
-             "minutes": _minutes(item.seconds), "image": None}
+            {
+                "name": item.name,
+                "artist": item.artist,
+                "plays": item.plays,
+                "minutes": _minutes(item.seconds),
+                "image": None,
+            }
             for item in items[:5]
         ]
         return attributes
@@ -179,8 +204,12 @@ class SpindlePeakHourSensor(CoordinatorEntity, SensorEntity):
         self._attr_translation_key = "peak_hour_all" if period == "all" else "peak_hour"
         if period != "all":
             self._attr_translation_placeholders = {"period": RANGE_LABELS[period]}
-        self._attr_device_info = DeviceInfo(identifiers={(DOMAIN, identity)}, name=f"Spindle – {user}",
-                                            manufacturer="Spindle", configuration_url=entry.data["url"])
+        self._attr_device_info = DeviceInfo(
+            identifiers={(DOMAIN, identity)},
+            name=f"Spindle – {user}",
+            manufacturer="Spindle",
+            configuration_url=entry.data["url"],
+        )
 
     def _heatmap(self):
         snapshot = self.coordinator.data.get(self.user)
@@ -219,8 +248,12 @@ class SpindleSessionsSensor(CoordinatorEntity, SensorEntity):
         self.user = user
         identity = f"{entry.entry_id}:{user}"
         self._attr_unique_id = f"{identity}:current:sessions_7d"
-        self._attr_device_info = DeviceInfo(identifiers={(DOMAIN, identity)}, name=f"Spindle – {user}",
-                                            manufacturer="Spindle", configuration_url=entry.data["url"])
+        self._attr_device_info = DeviceInfo(
+            identifiers={(DOMAIN, identity)},
+            name=f"Spindle – {user}",
+            manufacturer="Spindle",
+            configuration_url=entry.data["url"],
+        )
 
     def _sessions(self):
         snapshot = self.coordinator.data.get(self.user)
@@ -249,13 +282,19 @@ class SpindleSessionsSensor(CoordinatorEntity, SensorEntity):
                 "ended_at": last.ended_at.isoformat() if last.ended_at else None,
                 "tracks": last.track_count,
                 "minutes": _minutes(last.seconds),
-            } if last else None,
+            }
+            if last
+            else None,
         }
 
 
 def server_device(entry: SpindleEntry) -> DeviceInfo:
-    return DeviceInfo(identifiers={(DOMAIN, entry.entry_id)}, name="Spindle", manufacturer="Spindle",
-                      configuration_url=entry.data["url"])
+    return DeviceInfo(
+        identifiers={(DOMAIN, entry.entry_id)},
+        name="Spindle",
+        manufacturer="Spindle",
+        configuration_url=entry.data["url"],
+    )
 
 
 class SpindleServerStatus(CoordinatorEntity, SensorEntity):

@@ -1,10 +1,11 @@
 """Top artist, track and album sensors."""
+
 from datetime import UTC, datetime
 from unittest.mock import AsyncMock, patch
 
-import pytest
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
+import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.spindle.api import (
@@ -26,16 +27,39 @@ ARTISTS = [
     {"artistId": "b04", "name": "Artist D", "plays": 1, "seconds": 231.75, "coverArt": None, "image": None},
 ]
 TRACKS = [
-    {"id": "a01", "title": "Song One", "artist": "Artist A", "artistId": "b01",
-     "artists": [{"id": "b01", "name": "Artist A"}], "album": "Album Alpha", "plays": 6, "seconds": 1290.0,
-     "hasCoverArt": True},
-    {"id": "a02", "title": "Song Two", "artist": "Artist B feat. Artist C", "artistId": "b02",
-     "artists": [{"id": "b02", "name": "Artist B"}, {"id": "b03", "name": "Artist C"}], "album": "Album Beta",
-     "plays": 4, "seconds": 944.4, "hasCoverArt": False},
+    {
+        "id": "a01",
+        "title": "Song One",
+        "artist": "Artist A",
+        "artistId": "b01",
+        "artists": [{"id": "b01", "name": "Artist A"}],
+        "album": "Album Alpha",
+        "plays": 6,
+        "seconds": 1290.0,
+        "hasCoverArt": True,
+    },
+    {
+        "id": "a02",
+        "title": "Song Two",
+        "artist": "Artist B feat. Artist C",
+        "artistId": "b02",
+        "artists": [{"id": "b02", "name": "Artist B"}, {"id": "b03", "name": "Artist C"}],
+        "album": "Album Beta",
+        "plays": 4,
+        "seconds": 944.4,
+        "hasCoverArt": False,
+    },
 ]
 ALBUMS = [
-    {"albumId": "c01", "name": "Album Alpha", "artist": "Artist A", "artistId": "b01", "plays": 7,
-     "seconds": 1402.25, "hasCoverArt": True},
+    {
+        "albumId": "c01",
+        "name": "Album Alpha",
+        "artist": "Artist A",
+        "artistId": "b01",
+        "plays": 7,
+        "seconds": 1402.25,
+        "hasCoverArt": True,
+    },
 ]
 
 
@@ -74,8 +98,11 @@ async def test_top_sensors(hass: HomeAssistant):
     with (
         patch.object(SpindleApiClient, "users", return_value=Users(("alice",), "alice")),
         patch.object(SpindleApiClient, "totals", return_value=Totals(1, 60, 1, 1, 1)),
-        patch.object(SpindleApiClient, "last_play",
-                     return_value=Play("a01", "Song One", "Artist A", "Album Alpha", datetime(2026, 1, 5, tzinfo=UTC))),
+        patch.object(
+            SpindleApiClient,
+            "last_play",
+            return_value=Play("a01", "Song One", "Artist A", "Album Alpha", datetime(2026, 1, 5, tzinfo=UTC)),
+        ),
         patch.object(SpindleApiClient, "tops", side_effect=tops),
     ):
         assert await hass.config_entries.async_setup(entry.entry_id)
@@ -94,8 +121,13 @@ async def test_top_sensors(hass: HomeAssistant):
     assert artist.attributes["plays"] == 7
     assert artist.attributes["minutes"] == 23.4
     assert "artist" not in artist.attributes
-    assert artist.attributes["top_5"][1] == {"name": "Artist B", "artist": None, "plays": 5, "minutes": 19.7,
-                                             "image": None}
+    assert artist.attributes["top_5"][1] == {
+        "name": "Artist B",
+        "artist": None,
+        "plays": 5,
+        "minutes": 19.7,
+        "image": None,
+    }
     track = state("7d:top_track")
     assert track.state == "Song One"
     assert track.attributes["artist"] == "Artist A"
@@ -106,6 +138,8 @@ async def test_top_sensors(hass: HomeAssistant):
 
 
 ARTISTS_ITEMS = [TopItem("Artist A", None, 7, 1402.25, "ar-b01"), TopItem("Artist B", None, 5, 1180.5, "ar-b02")]
-TRACK_ITEMS = [TopItem("Song One", "Artist A", 6, 1290.0, "a01"),
-               TopItem("Song Two", "Artist B feat. Artist C", 4, 944.4, None)]
+TRACK_ITEMS = [
+    TopItem("Song One", "Artist A", 6, 1290.0, "a01"),
+    TopItem("Song Two", "Artist B feat. Artist C", 4, 944.4, None),
+]
 ALBUM_ITEMS = [TopItem("Album Alpha", "Artist A", 7, 1402.25, "c01")]

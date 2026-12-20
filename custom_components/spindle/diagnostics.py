@@ -1,4 +1,5 @@
 """Diagnostics with the token, URL and all listening data left out."""
+
 from __future__ import annotations
 
 from typing import Any
