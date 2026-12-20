@@ -4,6 +4,7 @@ from datetime import datetime
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
 from homeassistant.const import UnitOfTime
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.const import EntityCategory
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
@@ -35,6 +36,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SpindleEntry, async_add_
         known.update(new)
 
     entry.async_on_unload(coordinator.async_add_listener(add_new_users))
+    async_add_entities([SpindleServerStatus(entry), SpindleLastUpdate(entry)])
     add_new_users()
 
 
@@ -249,3 +251,58 @@ class SpindleSessionsSensor(CoordinatorEntity, SensorEntity):
                 "minutes": _minutes(last.seconds),
             } if last else None,
         }
+
+
+def server_device(entry: SpindleEntry) -> DeviceInfo:
+    return DeviceInfo(identifiers={(DOMAIN, entry.entry_id)}, name="Spindle", manufacturer="Spindle",
+                      configuration_url=entry.data["url"])
+
+
+class SpindleServerStatus(CoordinatorEntity, SensorEntity):
+    """Whether the Spindle server answers its health check."""
+
+    _attr_has_entity_name = True
+    _attr_should_poll = False
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _attr_device_class = SensorDeviceClass.ENUM
+    _attr_options = ["ok", "unreachable"]
+    _attr_translation_key = "server_status"
+
+    def __init__(self, entry: SpindleEntry):
+        super().__init__(entry.runtime_data)
+        # Usernames are never empty, so the empty user slot cannot collide with a listener.
+        self._attr_unique_id = f"{entry.entry_id}::current:server_status"
+        self._attr_device_info = server_device(entry)
+
+    @property
+    def available(self) -> bool:
+        return self.coordinator.server_ok is not None
+
+    @property
+    def native_value(self) -> str | None:
+        if self.coordinator.server_ok is None:
+            return None
+        return "ok" if self.coordinator.server_ok else "unreachable"
+
+
+class SpindleLastUpdate(CoordinatorEntity, SensorEntity):
+    """Time of the last successful update from Spindle."""
+
+    _attr_has_entity_name = True
+    _attr_should_poll = False
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _attr_device_class = SensorDeviceClass.TIMESTAMP
+    _attr_translation_key = "last_update"
+
+    def __init__(self, entry: SpindleEntry):
+        super().__init__(entry.runtime_data)
+        self._attr_unique_id = f"{entry.entry_id}::current:last_update"
+        self._attr_device_info = server_device(entry)
+
+    @property
+    def available(self) -> bool:
+        return self.coordinator.last_success is not None
+
+    @property
+    def native_value(self) -> datetime | None:
+        return self.coordinator.last_success

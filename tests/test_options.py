@@ -41,7 +41,7 @@ def _unique_ids(hass: HomeAssistant, entry: MockConfigEntry) -> set[str]:
 
 def _users_with_devices(hass: HomeAssistant, entry: MockConfigEntry) -> set[str]:
     devices = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
-    return {value.split(":", 1)[1] for device in devices for _, value in device.identifiers}
+    return {value.split(":", 1)[1] for device in devices for _, value in device.identifiers if ":" in value}
 
 
 async def _options(hass, entry, user_input):

@@ -11,7 +11,7 @@ and issues; this file gives the overview.
 | Phase | Milestone | Goal | Status |
 |---|---|---|---|
 | 1 | Phase 1 – Functional skeleton | API client, config flow, coordinator, totals and last-track sensors | ✅ Released (v0.1.0–v0.1.2), pending validation |
-| 2 | Phase 2 – Complete entities | Tops, peak hour, sessions, listening now, new-play events, options, reauth, reconfigure, diagnostics | Planned |
+| 2 | Phase 2 – Complete entities | Tops, peak hour, sessions, listening now, new-play events, options, reauth, reconfigure, diagnostics | ✅ Released (v0.2.0–v0.3.0), pending validation |
 | 3 | Phase 3 – Polish and HACS | Cover proxy, `get_stats` service, new-user repairs, CI hardening, documentation | Planned |
 | 4 | Phase 4 – Dashboard | Lovelace dashboard with existing cards and a gap analysis | Planned |
 | 5 | Phase 5 – Custom card | `spindle-card`, only for gaps approved after phase 4 | Requires approval |
@@ -24,7 +24,7 @@ and issues; this file gives the overview.
 - Per user: plays, listening time, distinct artists, albums and tracks (7d, 30d), last track, last listen.
 - CI (pytest, hassfest, HACS validation), automated releases, local brand icon, `AGENTS.md`.
 
-## Phase 2 – Complete entities
+## Phase 2 – Complete entities ✅
 
 - #1 Options flow: polling interval, user selection, ranges (`7d`, `30d`, `90d`, `year`, `all`), listening-now threshold; registry cleanup.
 - #2 Reauthentication flow; #3 reconfiguration flow.
