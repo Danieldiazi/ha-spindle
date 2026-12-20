@@ -28,6 +28,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SpindleEntry, async_add_
             entities += [SpindleTopSensor(entry, name, kind, period) for period in coordinator.settings.ranges
                          for kind in TOP_KINDS]
             entities += [SpindlePeakHourSensor(entry, name, period) for period in coordinator.settings.ranges]
+            entities.append(SpindleSessionsSensor(entry, name))
             entities.append(SpindleSensor(entry, name, "last_track"))
             entities.append(SpindleSensor(entry, name, "last_played_at"))
             async_add_entities(entities)
@@ -200,3 +201,51 @@ class SpindlePeakHourSensor(CoordinatorEntity, SensorEntity):
         if heatmap is None:
             return None
         return {"hourly_plays": list(heatmap.hourly), "weekday_plays": list(heatmap.weekday)}
+
+
+class SpindleSessionsSensor(CoordinatorEntity, SensorEntity):
+    """Listening sessions in the last 7 days."""
+
+    _attr_has_entity_name = True
+    _attr_should_poll = False
+    _attr_translation_key = "sessions_7d"
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _unrecorded_attributes = frozenset({"last_session"})
+
+    def __init__(self, entry: SpindleEntry, user: str):
+        super().__init__(entry.runtime_data)
+        self.user = user
+        identity = f"{entry.entry_id}:{user}"
+        self._attr_unique_id = f"{identity}:current:sessions_7d"
+        self._attr_device_info = DeviceInfo(identifiers={(DOMAIN, identity)}, name=f"Spindle – {user}",
+                                            manufacturer="Spindle", configuration_url=entry.data["url"])
+
+    def _sessions(self):
+        snapshot = self.coordinator.data.get(self.user)
+        return snapshot.sessions if snapshot else None
+
+    @property
+    def available(self) -> bool:
+        return super().available and self._sessions() is not None
+
+    @property
+    def native_value(self) -> int | None:
+        sessions = self._sessions()
+        return len(sessions) if sessions is not None else None
+
+    @property
+    def extra_state_attributes(self) -> dict | None:
+        sessions = self._sessions()
+        if sessions is None:
+            return None
+        durations = [s.seconds for s in sessions if s.seconds is not None]
+        last = sessions[0] if sessions else None
+        return {
+            "average_minutes": _minutes(sum(durations) / len(durations)) if durations else None,
+            "last_session": {
+                "started_at": last.started_at.isoformat() if last.started_at else None,
+                "ended_at": last.ended_at.isoformat() if last.ended_at else None,
+                "tracks": last.track_count,
+                "minutes": _minutes(last.seconds),
+            } if last else None,
+        }

@@ -32,7 +32,7 @@ Al guardar, la integración se recarga sola.
 
 ### Sensores y comprobación
 
-Con los rangos por defecto, cada usuario tiene **18 sensores activos y 2 desactivados**. Para cada rango activado (por defecto `7d` y `30d`) se muestran reproducciones, tiempo escuchado, artistas distintos, álbumes distintos el artista, la canción y el álbum más escuchados, y la hora punta. «Canciones distintas» es un sensor adicional por rango que puedes habilitar en la página del dispositivo. «Última canción» muestra artista y título con los atributos `track_id`, `title`, `artist`, `album` y `played_at`. «Última escucha» es una marca de tiempo UTC que Home Assistant presenta en la hora local.
+Con los rangos por defecto, cada usuario tiene **19 sensores activos y 2 desactivados**. Para cada rango activado (por defecto `7d` y `30d`) se muestran reproducciones, tiempo escuchado, artistas distintos, álbumes distintos el artista, la canción y el álbum más escuchados, y la hora punta. «Canciones distintas» es un sensor adicional por rango que puedes habilitar en la página del dispositivo. «Última canción» muestra artista y título con los atributos `track_id`, `title`, `artist`, `album` y `played_at`. «Última escucha» es una marca de tiempo UTC que Home Assistant presenta en la hora local.
 
 La duración se recibe en segundos y se muestra por defecto en horas con un decimal. Los totales móviles usan `measurement` para conservar mínimos, máximos y medias del valor de la ventana. Una media semanal de 42 significa que el contador de siete días marcó 42 de media durante el intervalo del gráfico. Para saber cuántas escuchas hubo un día concreto se necesitan datos diarios.
 
@@ -61,6 +61,10 @@ El artista más escuchado cuenta cada artista por separado: una canción «A fea
 | `weekday_plays` | 7 enteros, de lunes a domingo. |
 
 Spindle agrupa las escuchas con el desfase horario actual de Home Assistant. Si el rango incluye un cambio de hora (marzo u octubre), las escuchas anteriores al cambio quedan desplazadas una hora.
+
+#### Sesiones (7d)
+
+Número de sesiones de escucha de los últimos 7 días, tal como las calcula Spindle. Atributos: `average_minutes` (duración media) y `last_session` (`started_at`, `ended_at`, `tracks`, `minutes`), que no se guarda en el historial.
 
 Compara los valores con los de Spindle para el mismo usuario y rango. Reproduce una canción y espera al siguiente sondeo (cada cinco minutos por defecto). Una cuenta sin escuchas tendrá ambos sensores de última escucha sin valor. Si desaparece una cuenta, sus entidades pasarán a no disponibles.
 
@@ -98,7 +102,7 @@ Saving reloads the integration.
 
 ### Sensors and verification
 
-With the default ranges each user has **18 enabled and 2 disabled sensors**. Each enabled period (`7d` and `30d` by default) shows plays, listening time, distinct artists, distinct albums the top artist, track and album, and the peak hour. An additional distinct-tracks sensor per period can be enabled on the device page. Last track shows the artist and title and exposes `track_id`, `title`, `artist`, `album` and `played_at`. Last listen is a UTC timestamp displayed in local time by Home Assistant.
+With the default ranges each user has **19 enabled and 2 disabled sensors**. Each enabled period (`7d` and `30d` by default) shows plays, listening time, distinct artists, distinct albums the top artist, track and album, and the peak hour. An additional distinct-tracks sensor per period can be enabled on the device page. Last track shows the artist and title and exposes `track_id`, `title`, `artist`, `album` and `played_at`. Last listen is a UTC timestamp displayed in local time by Home Assistant.
 
 Duration arrives in seconds and displays in hours with one decimal place by default. Rolling totals use `measurement` to retain the minimum, maximum and mean of the window value. A mean of 42 for the seven-day plays sensor means the seven-day counter averaged 42 during the chart interval. Counting plays on a specific day requires daily data.
 
@@ -127,6 +131,10 @@ The top artist counts each artist individually: a track by "A feat. B" counts fo
 | `weekday_plays` | 7 integers, Monday to Sunday. |
 
 Spindle groups plays using Home Assistant's current UTC offset. If the range spans a daylight-saving change (March or October), plays before the change are shifted by one hour.
+
+#### Sessions (7d)
+
+Number of listening sessions in the last 7 days, as computed by Spindle. Attributes: `average_minutes` (mean duration) and `last_session` (`started_at`, `ended_at`, `tracks`, `minutes`), which is not recorded in history.
 
 Compare values against Spindle for the same user and period. Play a track and wait for the next poll (five minutes by default). Both last-listen sensors are unknown for accounts without any plays. When an account disappears, its entities become unavailable.
 

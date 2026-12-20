@@ -24,5 +24,6 @@ def default_tops(request):
     with (
         patch.object(SpindleApiClient, "tops", return_value=[]),
         patch.object(SpindleApiClient, "heatmap", return_value=Heatmap((0,) * 24, (0,) * 7)),
+        patch.object(SpindleApiClient, "sessions", return_value=[]),
     ):
         yield
