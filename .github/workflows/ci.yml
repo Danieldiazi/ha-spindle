@@ -1,5 +1,11 @@
 name: CI
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+  schedule:
+    # Weekly, to catch breaking changes in new Home Assistant releases (via the latest
+    # pytest-homeassistant-custom-component and hassfest from Home Assistant's dev branch).
+    - cron: '17 5 * * 1'
 
 permissions:
   contents: read

@@ -45,7 +45,13 @@ async def test_sessions_parsing():
             await client.sessions("alice")
     get.assert_any_await("sessions", user="alice", range="7d", limit="200")
     assert sessions[0] == Session(
-        datetime.fromtimestamp(1767598000, UTC), datetime.fromtimestamp(1767600000, UTC), 8, 1834.6
+        datetime.fromtimestamp(1767598000, UTC),
+        datetime.fromtimestamp(1767600000, UTC),
+        8,
+        1834.6,
+        ("Artist A",),
+        ("Artist A – Song One",),
+        215.0,
     )
     assert sessions[1].track_count == 1
 

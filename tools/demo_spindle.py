@@ -5,7 +5,7 @@ Every artist, album, track and user here is invented. Run:
     python tools/demo_spindle.py --port 3590
 
 It implements the read endpoints ha-spindle uses (users, totals, recent, tops,
-heatmap, sessions, cover, health) with the same response structure as Spindle.
+heatmap, sessions, timeseries, cover, health) with the same response structure as Spindle.
 """
 
 from __future__ import annotations
@@ -131,8 +131,10 @@ NOW = int(time.time())
 PLAYS = {u: build_plays(u, NOW) for u in USERS if u != "admin"} | {"admin": []}
 
 
-def in_range(user: str, rng: str) -> list[dict]:
+def in_range(user: str, rng: str, start: str | None = None, end: str | None = None) -> list[dict]:
     plays = PLAYS[user]
+    if start is not None and end is not None:
+        return [p for p in plays if int(start) <= p["playedAt"] <= int(end)]
     if rng == "all":
         return plays
     since = int(time.time()) - RANGES.get(rng, 7) * 86400
@@ -218,7 +220,8 @@ async def heatmap(request):
 
 
 async def sessions(request):
-    plays = in_range(user_of(request), request.query.get("range", "7d"))
+    q = request.query
+    plays = in_range(user_of(request), q.get("range", "7d"), q.get("from"), q.get("to"))
     out, current = [], []
     for p in plays:
         if current and p["playedAt"] - (current[-1]["playedAt"] + current[-1]["track"]["duration"]) > 1800:
@@ -233,6 +236,18 @@ async def sessions(request):
             "endedAt": int(s[-1]["playedAt"] + s[-1]["track"]["duration"]),
             "trackCount": len(s),
             "seconds": float(sum(p["track"]["duration"] for p in s)),
+            "tracks": [
+                {
+                    "id": p["track"]["id"],
+                    "title": p["track"]["title"],
+                    "artist": p["track"]["artist"],
+                    "albumId": p["track"]["albumId"],
+                    "hasCoverArt": True,
+                    "duration": p["track"]["duration"],
+                    "plays": 1,
+                }
+                for p in s
+            ],
         }
         for s in out
     ]
@@ -262,6 +277,17 @@ def cover_image(cover_id: str, size: int) -> bytes:
     return buf.getvalue()
 
 
+async def timeseries(request):
+    plays = in_range(user_of(request), request.query.get("range", "30d"))
+    tz = int(request.query.get("tz", 0))
+    buckets: dict[int, dict] = {}
+    for p in plays:
+        b = buckets.setdefault((p["playedAt"] + tz) // 86400, {"plays": 0, "seconds": 0.0})
+        b["plays"] += 1
+        b["seconds"] += p["track"]["duration"]
+    return web.json_response([{"bucket": k, **v} for k, v in sorted(buckets.items())])
+
+
 async def cover(request):
     size = min(int(request.query.get("size", 300)), 1000)
     return web.Response(body=cover_image(request.match_info["id"], size), content_type="image/jpeg")
@@ -282,6 +308,7 @@ def make_app() -> web.Application:
             web.get("/api/tops/{kind}", tops),
             web.get("/api/heatmap", heatmap),
             web.get("/api/sessions", sessions),
+            web.get("/api/timeseries", timeseries),
             web.get("/api/cover/{id}", cover),
         ]
     )

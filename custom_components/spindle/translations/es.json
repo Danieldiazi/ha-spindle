@@ -161,6 +161,21 @@
       },
       "last_update": {
         "name": "Última actualización correcta"
+      },
+      "plays_today": {
+        "name": "Reproducciones (hoy)",
+        "unit_of_measurement": "reproducciones"
+      },
+      "seconds_today": {
+        "name": "Tiempo escuchado (hoy)"
+      },
+      "streak": {
+        "name": "Racha de escucha",
+        "state_attributes": {
+          "listened_today": {
+            "name": "Ha escuchado hoy"
+          }
+        }
       }
     },
     "binary_sensor": {
@@ -178,6 +193,11 @@
             }
           }
         }
+      }
+    },
+    "calendar": {
+      "sessions": {
+        "name": "Sesiones de escucha"
       }
     }
   },
@@ -255,6 +275,12 @@
     },
     "request_failed": {
       "message": "Spindle no ha podido responder. Inténtalo más tarde."
+    },
+    "users_failed": {
+      "message": "No se ha podido obtener la lista de usuarios de Spindle. Comprueba que el servidor está en marcha y es accesible desde Home Assistant."
+    },
+    "update_failed": {
+      "message": "Spindle no ha respondido a ninguna petición. Comprueba que el servidor está en marcha y es accesible desde Home Assistant."
     }
   },
   "issues": {

@@ -42,8 +42,8 @@ async def test_all_users_sensor_lifecycle(hass: HomeAssistant):
             return hass.states.get(entity(user, suffix).entity_id)
 
         registered = er.async_entries_for_config_entry(registry, entry.entry_id)
-        assert len(registered) == 25
-        assert sum(item.disabled_by is None for item in registered) == 23
+        assert len(registered) == 29  # incl. today, streak and the calendar
+        assert sum(item.disabled_by is None for item in registered) == 27
         assert entity("alice", "30d:tracks").disabled_by == er.RegistryEntryDisabler.INTEGRATION
         assert state("alice", "7d:tracks") is None
         assert state("alice", "7d:plays").state == "12"

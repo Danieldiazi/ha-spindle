@@ -161,6 +161,21 @@
       },
       "last_update": {
         "name": "Last successful update"
+      },
+      "plays_today": {
+        "name": "Plays (today)",
+        "unit_of_measurement": "plays"
+      },
+      "seconds_today": {
+        "name": "Listening time (today)"
+      },
+      "streak": {
+        "name": "Listening streak",
+        "state_attributes": {
+          "listened_today": {
+            "name": "Listened today"
+          }
+        }
       }
     },
     "binary_sensor": {
@@ -178,6 +193,11 @@
             }
           }
         }
+      }
+    },
+    "calendar": {
+      "sessions": {
+        "name": "Listening sessions"
       }
     }
   },
@@ -255,6 +275,12 @@
     },
     "request_failed": {
       "message": "Spindle could not answer the request. Try again later."
+    },
+    "users_failed": {
+      "message": "Could not get the user list from Spindle. Check that the server is running and reachable from Home Assistant."
+    },
+    "update_failed": {
+      "message": "Spindle did not answer any request. Check that the server is running and reachable from Home Assistant."
     }
   },
   "issues": {

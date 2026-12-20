@@ -1,4 +1,95 @@
 {
+  "entity": {
+    "sensor": {
+      "plays": {
+        "default": "mdi:play-circle-outline"
+      },
+      "plays_all": {
+        "default": "mdi:play-circle-outline"
+      },
+      "plays_today": {
+        "default": "mdi:play-circle-outline"
+      },
+      "artists": {
+        "default": "mdi:account-music"
+      },
+      "artists_all": {
+        "default": "mdi:account-music"
+      },
+      "albums": {
+        "default": "mdi:album"
+      },
+      "albums_all": {
+        "default": "mdi:album"
+      },
+      "tracks": {
+        "default": "mdi:music-note"
+      },
+      "tracks_all": {
+        "default": "mdi:music-note"
+      },
+      "last_track": {
+        "default": "mdi:music"
+      },
+      "last_played_at": {
+        "default": "mdi:history"
+      },
+      "top_artist": {
+        "default": "mdi:trophy-outline"
+      },
+      "top_artist_all": {
+        "default": "mdi:trophy-outline"
+      },
+      "top_track": {
+        "default": "mdi:trophy-outline"
+      },
+      "top_track_all": {
+        "default": "mdi:trophy-outline"
+      },
+      "top_album": {
+        "default": "mdi:trophy-outline"
+      },
+      "top_album_all": {
+        "default": "mdi:trophy-outline"
+      },
+      "peak_hour": {
+        "default": "mdi:clock-outline"
+      },
+      "peak_hour_all": {
+        "default": "mdi:clock-outline"
+      },
+      "sessions_7d": {
+        "default": "mdi:headphones"
+      },
+      "streak": {
+        "default": "mdi:fire"
+      },
+      "server_status": {
+        "default": "mdi:server-network",
+        "state": {
+          "unreachable": "mdi:server-network-off"
+        }
+      }
+    },
+    "binary_sensor": {
+      "listening_now": {
+        "default": "mdi:headphones-off",
+        "state": {
+          "on": "mdi:headphones"
+        }
+      }
+    },
+    "event": {
+      "new_play": {
+        "default": "mdi:music-note-plus"
+      }
+    },
+    "calendar": {
+      "sessions": {
+        "default": "mdi:calendar-music"
+      }
+    }
+  },
   "services": {
     "get_stats": {
       "service": "mdi:chart-box-outline"
