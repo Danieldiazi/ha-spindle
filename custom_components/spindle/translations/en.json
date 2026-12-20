@@ -27,6 +27,14 @@
         "data": {
           "token": "Read token"
         }
+      },
+      "reconfigure": {
+        "title": "Change the Spindle server",
+        "description": "Devices, entities, options and history are kept. Leave the token empty to keep the current one.",
+        "data": {
+          "url": "URL",
+          "token": "Read token (optional)"
+        }
       }
     },
     "error": {
@@ -35,11 +43,13 @@
       "cannot_connect": "Cannot connect to Spindle. Check the URL and that the server is reachable from Home Assistant.",
       "unknown": "Unexpected response from Spindle.",
       "missing_default": "No default user available. Choose another mode.",
-      "choose_accounts": "Choose at least one available account."
+      "choose_accounts": "Choose at least one available account.",
+      "already_configured": "Another Spindle entry already uses this URL."
     },
     "abort": {
       "already_configured": "This server is already configured.",
-      "reauth_successful": "The read token was updated."
+      "reauth_successful": "The read token was updated.",
+      "reconfigure_successful": "The Spindle server was updated."
     }
   },
   "selector": {

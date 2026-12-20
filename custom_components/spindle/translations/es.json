@@ -27,6 +27,14 @@
         "data": {
           "token": "Token de lectura"
         }
+      },
+      "reconfigure": {
+        "title": "Cambiar el servidor de Spindle",
+        "description": "Se conservan dispositivos, entidades, opciones e historial. Deja el token vacío para mantener el actual.",
+        "data": {
+          "url": "URL",
+          "token": "Token de lectura (opcional)"
+        }
       }
     },
     "error": {
@@ -35,11 +43,13 @@
       "cannot_connect": "No se puede conectar a Spindle. Revisa la URL y que el servidor sea accesible desde Home Assistant.",
       "unknown": "Respuesta inesperada de Spindle.",
       "missing_default": "Spindle no indica un usuario por defecto. Elige otro modo.",
-      "choose_accounts": "Selecciona al menos una cuenta disponible."
+      "choose_accounts": "Selecciona al menos una cuenta disponible.",
+      "already_configured": "Otra entrada de Spindle ya usa esta URL."
     },
     "abort": {
       "already_configured": "Este servidor ya está configurado.",
-      "reauth_successful": "Se ha actualizado el token de lectura."
+      "reauth_successful": "Se ha actualizado el token de lectura.",
+      "reconfigure_successful": "Se ha actualizado el servidor de Spindle."
     }
   },
   "selector": {
