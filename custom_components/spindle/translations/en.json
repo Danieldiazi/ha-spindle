@@ -1,0 +1,65 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to Spindle",
+        "data": {
+          "url": "URL",
+          "token": "Read token (optional)"
+        }
+      },
+      "users": {
+        "title": "Select users",
+        "description": "Home Assistant will store what each selected user listens to and when in its history.",
+        "data": {
+          "mode": "User selection"
+        }
+      },
+      "accounts": {
+        "title": "Choose accounts",
+        "data": {
+          "accounts": "Accounts"
+        }
+      }
+    },
+    "error": {
+      "invalid_url": "Enter an HTTP or HTTPS server URL.",
+      "invalid_auth": "The server rejected the credentials.",
+      "cannot_connect": "Cannot connect to Spindle.",
+      "unknown": "Unexpected response from Spindle.",
+      "missing_default": "No default user available. Choose another mode.",
+      "choose_accounts": "Choose at least one available account."
+    },
+    "abort": {
+      "already_configured": "This server is already configured."
+    }
+  },
+  "selector": {
+    "mode": {
+      "options": {
+        "default": "Default user only",
+        "selected": "Selected users",
+        "all": "All current and future users"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "plays": {
+        "name": "Plays ({period})"
+      },
+      "seconds": {
+        "name": "Listening time ({period})"
+      },
+      "artists": {
+        "name": "Distinct artists ({period})"
+      },
+      "albums": {
+        "name": "Distinct albums ({period})"
+      },
+      "last_track": {
+        "name": "Last track"
+      }
+    }
+  }
+}

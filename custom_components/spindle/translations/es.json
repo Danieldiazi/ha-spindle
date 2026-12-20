@@ -1,0 +1,65 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Conectar a Spindle",
+        "data": {
+          "url": "URL",
+          "token": "Token de lectura (opcional)"
+        }
+      },
+      "users": {
+        "title": "Elegir usuarios",
+        "description": "Los datos de cada usuario elegido (qué escucha y cuándo) se guardarán en el historial de Home Assistant.",
+        "data": {
+          "mode": "Selección de usuarios"
+        }
+      },
+      "accounts": {
+        "title": "Elegir cuentas",
+        "data": {
+          "accounts": "Cuentas"
+        }
+      }
+    },
+    "error": {
+      "invalid_url": "Introduce una URL HTTP o HTTPS.",
+      "invalid_auth": "El servidor ha rechazado las credenciales.",
+      "cannot_connect": "No se puede conectar a Spindle.",
+      "unknown": "Respuesta inesperada de Spindle.",
+      "missing_default": "Spindle no indica un usuario por defecto. Elige otro modo.",
+      "choose_accounts": "Selecciona al menos una cuenta disponible."
+    },
+    "abort": {
+      "already_configured": "Este servidor ya está configurado."
+    }
+  },
+  "selector": {
+    "mode": {
+      "options": {
+        "default": "Solo el usuario por defecto",
+        "selected": "Usuarios concretos",
+        "all": "Todos los usuarios actuales y futuros"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "plays": {
+        "name": "Reproducciones ({period})"
+      },
+      "seconds": {
+        "name": "Tiempo escuchado ({period})"
+      },
+      "artists": {
+        "name": "Artistas distintos ({period})"
+      },
+      "albums": {
+        "name": "Álbumes distintos ({period})"
+      },
+      "last_track": {
+        "name": "Última canción"
+      }
+    }
+  }
+}

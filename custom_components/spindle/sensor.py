@@ -1,0 +1,79 @@
+"""Spindle listening statistics."""
+from homeassistant.components.sensor import SensorDeviceClass, SensorEntity
+from homeassistant.const import UnitOfTime
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers.device_registry import DeviceInfo
+from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.update_coordinator import CoordinatorEntity
+
+from . import SpindleEntry
+from .const import DOMAIN, RANGES
+
+PARALLEL_UPDATES = 0
+
+
+async def async_setup_entry(hass: HomeAssistant, entry: SpindleEntry, async_add_entities: AddEntitiesCallback) -> None:
+    coordinator = entry.runtime_data
+    known: set[str] = set()
+
+    @callback
+    def add_new_users() -> None:
+        new = set(coordinator.data).difference(known)
+        for name in sorted(new):
+            entities = [SpindleSensor(entry, name, key, period) for period in RANGES
+                        for key in ("plays", "seconds", "artists", "albums")]
+            entities.append(SpindleSensor(entry, name, "last_track"))
+            async_add_entities(entities)
+        known.update(new)
+
+    entry.async_on_unload(coordinator.async_add_listener(add_new_users))
+    add_new_users()
+
+
+class SpindleSensor(CoordinatorEntity, SensorEntity):
+    _attr_has_entity_name = True
+    _attr_should_poll = False
+
+    def __init__(self, entry: SpindleEntry, user: str, key: str, period: str | None = None):
+        super().__init__(entry.runtime_data)
+        self.user = user
+        self.key = key
+        self.period = period
+        identity = f"{entry.entry_id}:{user}"
+        self._attr_unique_id = f"{identity}:{period or 'current'}:{key}"
+        self._attr_translation_key = key
+        if period:
+            self._attr_translation_placeholders = {"period": period}
+        self._attr_device_info = DeviceInfo(identifiers={(DOMAIN, identity)}, name=f"Spindle – {user}",
+                                            manufacturer="Spindle", configuration_url=entry.data["url"])
+        if key == "seconds":
+            self._attr_device_class = SensorDeviceClass.DURATION
+            self._attr_native_unit_of_measurement = UnitOfTime.SECONDS
+            self._attr_suggested_unit_of_measurement = UnitOfTime.HOURS
+            self._attr_suggested_display_precision = 1
+
+    @property
+    def available(self) -> bool:
+        snapshot = self.coordinator.data.get(self.user)
+        return bool(super().available and snapshot and
+                    (self.period in snapshot.totals if self.period else snapshot.recent_ok))
+
+    @property
+    def native_value(self) -> str | int | float | None:
+        snapshot = self.coordinator.data.get(self.user)
+        if not snapshot:
+            return None
+        if self.period:
+            return getattr(snapshot.totals.get(self.period), self.key, None)
+        play = snapshot.last
+        if not play or not play.title:
+            return None
+        return (f"{play.artist} – {play.title}" if play.artist else play.title)[:255]
+
+    @property
+    def extra_state_attributes(self) -> dict | None:
+        snapshot = self.coordinator.data.get(self.user)
+        if self.period or not snapshot or not (play := snapshot.last):
+            return None
+        return {"track_id": play.track_id, "title": play.title, "artist": play.artist,
+                "album": play.album, "played_at": play.played_at.isoformat() if play.played_at else None}
