@@ -149,6 +149,18 @@
       "listening_now": {
         "name": "Listening now"
       }
+    },
+    "event": {
+      "new_play": {
+        "name": "New play",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "new_play": "New play"
+            }
+          }
+        }
+      }
     }
   },
   "options": {
