@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Example dashboard: cover of the last track, artist picture and thumbnails in the top 5 tables.
+
 ## [0.5.0](https://github.com/Danieldiazi/ha-spindle/releases/tag/v0.5.0) · 2026-12-20
 
 - Add cover art through an authenticated Home Assistant proxy: entity pictures for "Last track" and the top sensors, and `image` URLs in `top_5`. The read token never reaches the browser and only covers from current data are served (#10).

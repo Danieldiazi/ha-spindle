@@ -1,9 +1,8 @@
 # Dashboard "Música" for one Spindle user (phase 4).
-# Requirements: Home Assistant 2026.2+, ha-spindle 0.3.0+ and apexcharts-card (HACS / Marketplace, tested with v3.2.0)
+# Requirements: Home Assistant 2026.2+, ha-spindle 0.5.0+ (cover art) and apexcharts-card (HACS / Marketplace, tested with v3.2.0)
 # for the two bar charts. Everything else uses native cards; Mushroom is not needed.
 # Entity IDs follow Home Assistant's language when the entities were created (Spanish here).
 # Replace "alice" with your Spindle username, e.g. with search and replace.
-# Paste it in a new dashboard: Settings → Dashboards → Add → New dashboard → ⋮ → Raw configuration editor.
 title: Música
 views:
 - title: Alice
@@ -30,8 +29,14 @@ views:
       name: Última canción
       icon: mdi:music
       vertical: false
+      show_entity_picture: true
       grid_options:
         columns: full
+    - type: markdown
+      text_only: true
+      content: '{%- set pic = state_attr(''sensor.spindle_alice_ultima_cancion'', ''entity_picture'') -%}
+
+        {%- if pic %}<center><img src="{{ pic }}" width="200"></center>{% endif %}'
     - type: tile
       entity: sensor.spindle_alice_ultima_escucha
       name: Última escucha
@@ -129,6 +134,7 @@ views:
     - type: tile
       entity: sensor.spindle_alice_artista_mas_escuchado_30d
       name: Artista top
+      show_entity_picture: true
       icon: mdi:account-music
       grid_options:
         columns: 6
@@ -143,13 +149,14 @@ views:
 
         {%- if top %}
 
-        | # | Artista | Rep. | Min |
+        | | # | Artista | Rep. | Min |
 
-        |---|---|---:|---:|
+        |---|---|---|---:|---:|
 
         {%- for i in top %}
 
-        | {{ loop.index }} | {{ i.name }} | {{ i.plays }} | {{ i.minutes }} |
+        | {% if i.image %}<img src="{{ i.image }}" width="36">{% endif %} | {{ loop.index }} | {{ i.name }} | {{ i.plays }}
+        | {{ i.minutes }} |
 
         {%- endfor %}
 
@@ -164,13 +171,14 @@ views:
 
         {%- if top %}
 
-        | # | Canción | Artista | Rep. | Min |
+        | | # | Canción | Artista | Rep. | Min |
 
-        |---|---|---|---:|---:|
+        |---|---|---|---|---:|---:|
 
         {%- for i in top %}
 
-        | {{ loop.index }} | {{ i.name }} | {{ i.artist }} | {{ i.plays }} | {{ i.minutes }} |
+        | {% if i.image %}<img src="{{ i.image }}" width="36">{% endif %} | {{ loop.index }} | {{ i.name }} | {{ i.artist
+        }} | {{ i.plays }} | {{ i.minutes }} |
 
         {%- endfor %}
 
@@ -185,13 +193,14 @@ views:
 
         {%- if top %}
 
-        | # | Álbum | Artista | Rep. | Min |
+        | | # | Álbum | Artista | Rep. | Min |
 
-        |---|---|---|---:|---:|
+        |---|---|---|---|---:|---:|
 
         {%- for i in top %}
 
-        | {{ loop.index }} | {{ i.name }} | {{ i.artist }} | {{ i.plays }} | {{ i.minutes }} |
+        | {% if i.image %}<img src="{{ i.image }}" width="36">{% endif %} | {{ loop.index }} | {{ i.name }} | {{ i.artist
+        }} | {{ i.plays }} | {{ i.minutes }} |
 
         {%- endfor %}
 
@@ -211,13 +220,14 @@ views:
 
         {%- if top %}
 
-        | # | Artista | Rep. | Min |
+        | | # | Artista | Rep. | Min |
 
-        |---|---|---:|---:|
+        |---|---|---|---:|---:|
 
         {%- for i in top %}
 
-        | {{ loop.index }} | {{ i.name }} | {{ i.plays }} | {{ i.minutes }} |
+        | {% if i.image %}<img src="{{ i.image }}" width="36">{% endif %} | {{ loop.index }} | {{ i.name }} | {{ i.plays }}
+        | {{ i.minutes }} |
 
         {%- endfor %}
 
@@ -232,13 +242,14 @@ views:
 
         {%- if top %}
 
-        | # | Canción | Artista | Rep. | Min |
+        | | # | Canción | Artista | Rep. | Min |
 
-        |---|---|---|---:|---:|
+        |---|---|---|---|---:|---:|
 
         {%- for i in top %}
 
-        | {{ loop.index }} | {{ i.name }} | {{ i.artist }} | {{ i.plays }} | {{ i.minutes }} |
+        | {% if i.image %}<img src="{{ i.image }}" width="36">{% endif %} | {{ loop.index }} | {{ i.name }} | {{ i.artist
+        }} | {{ i.plays }} | {{ i.minutes }} |
 
         {%- endfor %}
 
@@ -253,13 +264,14 @@ views:
 
         {%- if top %}
 
-        | # | Álbum | Artista | Rep. | Min |
+        | | # | Álbum | Artista | Rep. | Min |
 
-        |---|---|---|---:|---:|
+        |---|---|---|---|---:|---:|
 
         {%- for i in top %}
 
-        | {{ loop.index }} | {{ i.name }} | {{ i.artist }} | {{ i.plays }} | {{ i.minutes }} |
+        | {% if i.image %}<img src="{{ i.image }}" width="36">{% endif %} | {{ loop.index }} | {{ i.name }} | {{ i.artist
+        }} | {{ i.plays }} | {{ i.minutes }} |
 
         {%- endfor %}
 
