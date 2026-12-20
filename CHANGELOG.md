@@ -1,7 +1,15 @@
 # Changelog
 
-## Unreleased
+## [0.6.0](https://github.com/Danieldiazi/ha-spindle/releases/tag/v0.6.0) · 2026-12-20
 
+- Add "Plays (today)" and "Listening time (today)" sensors per user. They reset at local midnight and use `total_increasing`, so statistics cards can show daily plays.
+- Add a "Listening streak" sensor: consecutive local days with plays, with a `listened_today` attribute.
+- Add a read-only "Listening sessions" calendar per user. Events are titled with the session's artists and list its tracks. The calendar is on while a session is in progress.
+- Add the `weekday_hourly_plays` attribute (7 × 24, Monday first) to the peak hour sensors, for day × hour heatmaps.
+- Add entity icons, translated coordinator errors and a shared base entity.
+- Declare the quality scale rules in `quality_scale.yaml`.
+- CI: weekly scheduled run and an informational job against the newest Home Assistant pre-release.
+- README: use cases, known limitations and removal instructions.
 - README: screenshots of the example dashboard, the user selection step and a user's sensors, taken with synthetic data from the new `tools/demo_spindle.py` fake server.
 - Example dashboard: cover of the last track, artist picture and thumbnails in the top 5 tables.
 
