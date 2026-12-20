@@ -144,6 +144,11 @@
         "name": "Sesiones (7d)",
         "unit_of_measurement": "sesiones"
       }
+    },
+    "binary_sensor": {
+      "listening_now": {
+        "name": "Escuchando ahora"
+      }
     }
   },
   "options": {
@@ -161,7 +166,7 @@
           "mode": "Solo se consultan los usuarios elegidos aquí. Los usuarios nuevos solo se añaden solos con «Todos los usuarios actuales y futuros».",
           "ranges": "Cada rango crea sus propios sensores. «Últimos 365 días» es un año móvil, no el año natural.",
           "interval": "Cada cuánto se consulta Spindle. Mínimo 1 minuto.",
-          "listening_threshold": "Un usuario cuenta como «escuchando ahora» si su última escucha es más reciente que esto. Lo usará el próximo sensor «Escuchando ahora»."
+          "listening_threshold": "Un usuario cuenta como «escuchando ahora» si su última escucha es más reciente que esto."
         }
       },
       "accounts": {
