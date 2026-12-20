@@ -8,7 +8,7 @@
 - Add the `weekday_hourly_plays` attribute (7 × 24, Monday first) to the peak hour sensors, for day × hour heatmaps.
 - Add entity icons, translated coordinator errors and a shared base entity.
 - Declare the quality scale rules in `quality_scale.yaml`.
-- CI: weekly scheduled run and an informational job against the newest Home Assistant pre-release.
+- CI: weekly scheduled run to catch breaking changes from new Home Assistant releases.
 - README: use cases, known limitations and removal instructions.
 - README: screenshots of the example dashboard, the user selection step and a user's sensors, taken with synthetic data from the new `tools/demo_spindle.py` fake server.
 - Example dashboard: cover of the last track, artist picture and thumbnails in the top 5 tables.
