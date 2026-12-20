@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Ask for a new read token when Spindle rejects the current one (reauthentication), instead of leaving the entities unavailable. Error messages now point to `SPINDLE_READ_TOKEN` (#2).
+
 ## [0.2.0](https://github.com/Danieldiazi/ha-spindle/releases/tag/v0.2.0) · 2026-12-20
 
 - Add an options flow: polling interval (minimum 1 minute), user selection, ranges (`7d`, `30d`, `90d`, last 365 days, all time) and the listening-now threshold. Deselected users and removed ranges have their devices and entities deleted (#1).

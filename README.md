@@ -12,7 +12,7 @@
 
 1. Como alternativa, desde la página del repositorio, selecciona **Code → Download ZIP** o clona el proyecto. Copia la carpeta `custom_components/spindle` al directorio de configuración de Home Assistant, conservando la ruta `custom_components/spindle/manifest.json`.
 2. Reinicia Home Assistant. Abre **Ajustes → Dispositivos y servicios → Añadir integración → Spindle**.
-3. Introduce `http://<HOST-SPINDLE>:3590` sustituyendo el marcador por el host accesible desde HA. Deja vacío el token para acceso anónimo. Si el servidor ya exige autenticación, introduce el token de lectura durante el alta. La edición posterior del token llegará en la fase 2. Si el servidor rechaza las credenciales, las entidades dejan de estar disponibles.
+3. Introduce `http://<HOST-SPINDLE>:3590` sustituyendo el marcador por el host accesible desde HA. Deja vacío el token para acceso anónimo. Si el servidor ya exige autenticación, introduce el token de lectura durante el alta. Si más adelante el servidor rechaza el token (porque lo has cambiado o activado), Home Assistant mostrará un aviso de **reautenticación** en Ajustes → Dispositivos y servicios: introduce el nuevo valor de `SPINDLE_READ_TOKEN` (o déjalo vacío si el servidor ya no pide autenticación) y la integración se recargará sola, sin perder entidades ni historial.
 4. Elige el usuario por defecto, varias cuentas concretas o todos los usuarios actuales y futuros. El primer modo guarda la cuenta autorizada durante el alta. El modo «Todos» incorpora cuentas nuevas en el siguiente sondeo. HA registra en su historial qué escucha cada usuario elegido y cuándo.
 
 ### Opciones
@@ -50,7 +50,7 @@ En Linux con una versión de Python compatible con el Home Assistant que quieras
 
 1. Alternatively, on the repository page, select **Code → Download ZIP** or clone the project. Copy `custom_components/spindle` into the Home Assistant configuration directory, preserving the path `custom_components/spindle/manifest.json`.
 2. Restart Home Assistant. Open **Settings → Devices & services → Add integration → Spindle**.
-3. Enter `http://<HOST-SPINDLE>:3590` with a hostname reachable from HA. Leave the token blank for anonymous access. If the server already requires authentication, enter the read token during setup. Updating the token after setup is planned for phase 2. Rejected credentials make entities unavailable.
+3. Enter `http://<HOST-SPINDLE>:3590` with a hostname reachable from HA. Leave the token blank for anonymous access. If the server already requires authentication, enter the read token during setup. If the server later rejects the token (because you changed or enabled it), Home Assistant shows a **reauthentication** prompt under Settings → Devices & services: enter the new `SPINDLE_READ_TOKEN` value (or leave it empty if the server no longer requires authentication) and the integration reloads without losing entities or history.
 4. Choose the default user, specific accounts, or all current and future users. The first mode remembers the account authorized at setup. All-users mode adds new accounts on the next poll. HA records what each selected user listens to and when.
 
 ### Options
