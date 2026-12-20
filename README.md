@@ -4,6 +4,16 @@
 
 ## Español
 
+### Capturas
+
+Datos ficticios generados con [`tools/demo_spindle.py`](tools/demo_spindle.py), un servidor Spindle de prueba con usuarios, artistas, canciones y carátulas inventados.
+
+![Dashboard de ejemplo con la portada de la última canción, resúmenes de 7 y 30 días, top 5 con miniaturas, gráficos por hora y por día de la semana y evolución](docs/images/dashboard.png)
+
+| Alta: elección de usuarios | Sensores de un usuario |
+|---|---|
+| ![Paso «Elegir usuarios» del alta, con el aviso de que el historial de cada usuario elegido se guarda en Home Assistant](docs/images/setup.png) | ![Lista de sensores del dispositivo de un usuario](docs/images/sensors.png) |
+
 ### Requisitos
 
 | Para | Necesitas |
@@ -157,6 +167,16 @@ Compara los valores con los de Spindle para el mismo usuario y rango. Reproduce 
 En Linux con una versión de Python compatible con el Home Assistant que quieras probar, crea un entorno virtual, instala `pytest-homeassistant-custom-component` y ejecuta `python -m pytest` en la raíz del proyecto. Las pruebas utilizan datos ficticios.
 
 ## English
+
+### Screenshots
+
+Synthetic data generated with [`tools/demo_spindle.py`](tools/demo_spindle.py), a fake Spindle server with invented users, artists, tracks and covers. The screenshots show Home Assistant in Spanish; entity names follow your system language.
+
+![Example dashboard with the last track's cover, 7- and 30-day summaries, top 5 with thumbnails, hourly and weekday charts and history](docs/images/dashboard.png)
+
+| Setup: choosing users | One user's sensors |
+|---|---|
+| ![The "Choose users" setup step, with the notice that each selected user's history is stored in Home Assistant](docs/images/setup.png) | ![Sensor list of a user's device](docs/images/sensors.png) |
 
 ### Requirements
 

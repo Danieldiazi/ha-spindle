@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- README: screenshots of the example dashboard, the user selection step and a user's sensors, taken with synthetic data from the new `tools/demo_spindle.py` fake server.
 - Example dashboard: cover of the last track, artist picture and thumbnails in the top 5 tables.
 
 ## [0.5.0](https://github.com/Danieldiazi/ha-spindle/releases/tag/v0.5.0) · 2026-12-20
