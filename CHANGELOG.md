@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- README (ES/EN): read-token setup for Spindle's docker-compose and a troubleshooting section (#14, screenshots pending).
+
 - CI: Ruff lint and format checks, a 95 % coverage gate, pip caching, GitHub Actions pinned to commit SHAs and Dependabot updates (#13).
 
 - Show a fixable repair issue when a new Spindle user appears outside all-users mode; enabling it adds the user to the options, ignoring it is remembered (#12).
