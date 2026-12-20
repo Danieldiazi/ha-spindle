@@ -23,7 +23,7 @@ Si Spindle cambia de dirección, en **Ajustes → Dispositivos y servicios → S
 
 En **Ajustes → Dispositivos y servicios → Spindle → Configurar** puedes cambiar:
 
-- **Selección de usuarios:** solo el usuario por defecto, usuarios concretos o todos los actuales y futuros. Solo se consulta a los usuarios elegidos. Si quitas un usuario, se borran su dispositivo, sus entidades y su historial en Home Assistant. Si mantienes el modo «solo el usuario por defecto», se conserva la cuenta autorizada aunque Spindle cambie su usuario por defecto.
+- **Selección de usuarios:** solo el usuario por defecto, usuarios concretos o todos los actuales y futuros. Solo se consulta a los usuarios elegidos. Si quitas un usuario, se borran su dispositivo, sus entidades y su historial en Home Assistant. Si mantienes el modo «solo el usuario por defecto», se conserva la cuenta autorizada aunque Spindle cambie su usuario por defecto. Si aparece un usuario nuevo en Spindle y no está autorizado, verás un aviso en **Ajustes → Reparaciones**: puedes activarlo desde ahí o ignorarlo (no vuelve a salir para ese usuario). Hasta entonces no se consulta.
 - **Rangos:** últimos 7, 30 o 90 días, últimos 365 días (año móvil, no natural) y desde siempre. Cada rango crea sus sensores; los de «desde siempre» usan `total_increasing`. Si quitas un rango, se borran sus entidades.
 - **Intervalo de sondeo:** 5 minutos por defecto, mínimo 1.
 - **Umbral de «Escuchando ahora»:** 10 minutos por defecto; lo usa el sensor «Escuchando ahora».
@@ -138,7 +138,7 @@ If Spindle moves, open **Settings → Devices & services → Spindle → ⋮ →
 
 Under **Settings → Devices & services → Spindle → Configure** you can change:
 
-- **User selection:** default user only, specific users, or all current and future users. Only the chosen users are queried. Removing a user deletes its device, entities and history in Home Assistant. Keeping "default user only" keeps the account authorised earlier even if Spindle's default user changes.
+- **User selection:** default user only, specific users, or all current and future users. Only the chosen users are queried. Removing a user deletes its device, entities and history in Home Assistant. Keeping "default user only" keeps the account authorised earlier even if Spindle's default user changes. When a new, unauthorised user appears in Spindle, a notice shows up under **Settings → Repairs**: enable it from there or ignore it (it will not come back for that user). Until then it is not queried.
 - **Ranges:** last 7, 30 or 90 days, last 365 days (rolling, not the calendar year) and all time. Each range creates its own sensors; all-time sensors use `total_increasing`. Removing a range deletes its entities.
 - **Polling interval:** 5 minutes by default, minimum 1.
 - **Listening-now threshold:** 10 minutes by default; used by the "Listening now" sensor.

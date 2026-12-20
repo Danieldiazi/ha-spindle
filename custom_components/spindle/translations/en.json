@@ -256,5 +256,18 @@
     "request_failed": {
       "message": "Spindle could not answer the request. Try again later."
     }
+  },
+  "issues": {
+    "new_user": {
+      "title": "New Spindle user: {user}",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Enable {user}?",
+            "description": "Spindle has a new user, {user}. It is not queried until you enable it. Enabling it stores what {user} listens to and when in Home Assistant's history. To keep it disabled, ignore this issue."
+          }
+        }
+      }
+    }
   }
 }

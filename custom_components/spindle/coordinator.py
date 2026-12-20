@@ -13,6 +13,7 @@ from homeassistant.util import dt as dt_util
 from .api import TOP_KINDS, Heatmap, Play, Session, SpindleApiClient, SpindleApiError, SpindleAuthError, TopItem, Totals
 from .const import DOMAIN
 from .events import EVENT_NEW_PLAY, NewPlayTracker
+from .repairs import async_update_new_user_issues
 from .settings import entry_settings
 
 _LOGGER = logging.getLogger(__name__)
@@ -84,6 +85,7 @@ class SpindleCoordinator(DataUpdateCoordinator[dict[str, Snapshot]]):
         users = await self._request(self.api.users)
         if isinstance(users, SpindleApiError):
             raise UpdateFailed("Cannot fetch the Spindle user list") from users
+        async_update_new_user_issues(self.hass, self.config_entry, users.names)
         active = tuple(name for name in users.names if self.settings.authorises(name))
         snapshots = await asyncio.gather(*(self._user(name) for name in active))
         if active and not any(s.recent_ok or s.totals for s in snapshots):

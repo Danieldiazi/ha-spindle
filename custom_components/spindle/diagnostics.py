@@ -8,7 +8,7 @@ from homeassistant.core import HomeAssistant
 
 from . import SpindleEntry
 
-TO_REDACT = {"token", "url", "accounts"}
+TO_REDACT = {"token", "url", "accounts", "known_users"}
 
 
 async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: SpindleEntry) -> dict[str, Any]:

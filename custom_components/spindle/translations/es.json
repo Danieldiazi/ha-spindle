@@ -256,5 +256,18 @@
     "request_failed": {
       "message": "Spindle no ha podido responder. Inténtalo más tarde."
     }
+  },
+  "issues": {
+    "new_user": {
+      "title": "Usuario nuevo en Spindle: {user}",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "¿Activar {user}?",
+            "description": "Spindle tiene un usuario nuevo, {user}. No se consulta hasta que lo actives. Si lo activas, Home Assistant guardará en su historial qué escucha {user} y cuándo. Para dejarlo desactivado, ignora este aviso."
+          }
+        }
+      }
+    }
   }
 }

@@ -82,4 +82,5 @@ async def test_reconfigure_same_url_and_errors(hass, api):
         result["flow_id"], {"url": OLD_URL, "token": "replacement-token-1111111111"})
     assert result["reason"] == "reconfigure_successful"
     await hass.async_block_till_done()
-    assert entry.data == {"url": OLD_URL, "token": "replacement-token-1111111111", "mode": "all"}
+    data = {k: v for k, v in entry.data.items() if k != "known_users"}
+    assert data == {"url": OLD_URL, "token": "replacement-token-1111111111", "mode": "all"}

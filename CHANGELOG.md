@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Show a fixable repair issue when a new Spindle user appears outside all-users mode; enabling it adds the user to the options, ignoring it is remembered (#12).
+
 - Add the `spindle.get_stats` response action, limited to authorised users (#11).
 
 ## [0.3.0](https://github.com/Danieldiazi/ha-spindle/releases/tag/v0.3.0) · 2026-12-20
