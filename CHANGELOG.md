@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Add a reconfigure flow to change the Spindle URL (and optionally the token) while keeping devices, entities, options and history (#3).
 - Ask for a new read token when Spindle rejects the current one (reauthentication), instead of leaving the entities unavailable. Error messages now point to `SPINDLE_READ_TOKEN` (#2).
 
 ## [0.2.0](https://github.com/Danieldiazi/ha-spindle/releases/tag/v0.2.0) · 2026-12-20

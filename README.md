@@ -15,6 +15,10 @@
 3. Introduce `http://<HOST-SPINDLE>:3590` sustituyendo el marcador por el host accesible desde HA. Deja vacío el token para acceso anónimo. Si el servidor ya exige autenticación, introduce el token de lectura durante el alta. Si más adelante el servidor rechaza el token (porque lo has cambiado o activado), Home Assistant mostrará un aviso de **reautenticación** en Ajustes → Dispositivos y servicios: introduce el nuevo valor de `SPINDLE_READ_TOKEN` (o déjalo vacío si el servidor ya no pide autenticación) y la integración se recargará sola, sin perder entidades ni historial.
 4. Elige el usuario por defecto, varias cuentas concretas o todos los usuarios actuales y futuros. El primer modo guarda la cuenta autorizada durante el alta. El modo «Todos» incorpora cuentas nuevas en el siguiente sondeo. HA registra en su historial qué escucha cada usuario elegido y cuándo.
 
+### Cambiar la URL del servidor
+
+Si Spindle cambia de dirección, en **Ajustes → Dispositivos y servicios → Spindle → ⋮ → Reconfigurar** introduce la nueva URL. Se conservan dispositivos, entidades, opciones e historial. Deja el token vacío para mantener el actual.
+
 ### Opciones
 
 En **Ajustes → Dispositivos y servicios → Spindle → Configurar** puedes cambiar:
@@ -52,6 +56,10 @@ En Linux con una versión de Python compatible con el Home Assistant que quieras
 2. Restart Home Assistant. Open **Settings → Devices & services → Add integration → Spindle**.
 3. Enter `http://<HOST-SPINDLE>:3590` with a hostname reachable from HA. Leave the token blank for anonymous access. If the server already requires authentication, enter the read token during setup. If the server later rejects the token (because you changed or enabled it), Home Assistant shows a **reauthentication** prompt under Settings → Devices & services: enter the new `SPINDLE_READ_TOKEN` value (or leave it empty if the server no longer requires authentication) and the integration reloads without losing entities or history.
 4. Choose the default user, specific accounts, or all current and future users. The first mode remembers the account authorized at setup. All-users mode adds new accounts on the next poll. HA records what each selected user listens to and when.
+
+### Changing the server URL
+
+If Spindle moves, open **Settings → Devices & services → Spindle → ⋮ → Reconfigure** and enter the new URL. Devices, entities, options and history are kept. Leave the token empty to keep the current one.
 
 ### Options
 

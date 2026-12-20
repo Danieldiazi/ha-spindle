@@ -99,6 +99,42 @@ class SpindleFlow(config_entries.ConfigFlow, domain=DOMAIN):
         })
         return self.async_show_form(step_id="reauth_confirm", data_schema=schema, errors=errors)
 
+    async def async_step_reconfigure(self, user_input=None):
+        """Change the Spindle URL (and optionally the token) of an existing entry."""
+        entry = self._get_reconfigure_entry()
+        errors = {}
+        if user_input is not None:
+            try:
+                url = normalize_url(user_input["url"])
+            except ValueError:
+                errors["url"] = "invalid_url"
+            else:
+                if any(other.entry_id != entry.entry_id and other.data.get("url") == url
+                       for other in self._async_current_entries(include_ignore=False)):
+                    errors["url"] = "already_configured"
+                else:
+                    # An empty field keeps the stored token; use reauth to clear it.
+                    token = user_input.get("token", "").strip() or entry.data.get("token", "")
+                    api = SpindleApiClient(url, token, async_get_clientsession(self.hass))
+                    try:
+                        await api.users()
+                    except SpindleAuthError:
+                        errors["base"] = "invalid_auth"
+                    except SpindleConnectionError:
+                        errors["base"] = "cannot_connect"
+                    except SpindleApiError:
+                        errors["base"] = "unknown"
+                    else:
+                        return self.async_update_reload_and_abort(
+                            entry, data_updates={"url": url, "token": token})
+        suggested = user_input["url"] if user_input else entry.data["url"]
+        schema = vol.Schema({
+            vol.Required("url", default=suggested): str,
+            vol.Optional("token"): selector.TextSelector(
+                selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)),
+        })
+        return self.async_show_form(step_id="reconfigure", data_schema=schema, errors=errors)
+
     def _finish(self, mode, accounts=()):
         self._async_abort_entries_match({"url": self.connection["url"]})
         data = {**self.connection, "mode": mode}
