@@ -115,6 +115,24 @@
       "tracks_all": {
         "name": "Canciones distintas (total)",
         "unit_of_measurement": "canciones"
+      },
+      "top_artist": {
+        "name": "Artista más escuchado ({period})"
+      },
+      "top_artist_all": {
+        "name": "Artista más escuchado (total)"
+      },
+      "top_track": {
+        "name": "Canción más escuchada ({period})"
+      },
+      "top_track_all": {
+        "name": "Canción más escuchada (total)"
+      },
+      "top_album": {
+        "name": "Álbum más escuchado ({period})"
+      },
+      "top_album_all": {
+        "name": "Álbum más escuchado (total)"
       }
     }
   },

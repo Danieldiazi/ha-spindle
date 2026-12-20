@@ -115,6 +115,24 @@
       "tracks_all": {
         "name": "Distinct tracks (all time)",
         "unit_of_measurement": "tracks"
+      },
+      "top_artist": {
+        "name": "Top artist ({period})"
+      },
+      "top_artist_all": {
+        "name": "Top artist (all time)"
+      },
+      "top_track": {
+        "name": "Top track ({period})"
+      },
+      "top_track_all": {
+        "name": "Top track (all time)"
+      },
+      "top_album": {
+        "name": "Top album ({period})"
+      },
+      "top_album_all": {
+        "name": "Top album (all time)"
       }
     }
   },

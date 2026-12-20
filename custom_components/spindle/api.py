@@ -47,6 +47,22 @@ class Play:
     played_at: datetime | None
 
 
+@dataclass(frozen=True)
+class TopItem:
+    """One row of a Spindle top list (artist, track or album)."""
+
+    name: str | None
+    artist: str | None
+    plays: int | None
+    seconds: float | None
+    cover_id: str | None
+    """Spindle cover identifier, kept for the phase 3 cover proxy; never sent to the frontend."""
+
+
+TOP_KINDS = ("artists", "tracks", "albums")
+TOP_LIMIT = 5
+
+
 def field(row: dict, key: str, kind: type) -> Any:
     value = row.get(key)
     if type(value) is kind or (kind is float and type(value) is int):
@@ -111,3 +127,31 @@ class SpindleApiClient:
             when = None
         return Play(field(row, "id", str), field(row, "title", str), field(row, "artist", str),
                     field(row, "album", str), when)
+
+    async def tops(self, user: str, period: str, kind: str, limit: int = TOP_LIMIT) -> list[TopItem]:
+        """Return the most played artists, tracks or albums, most played first."""
+        if kind not in TOP_KINDS:
+            raise ValueError(kind)
+        rows = await self._get(f"tops/{kind}", user=user, range=period, limit=str(limit))
+        if not isinstance(rows, list):
+            raise SpindleApiError(f"Invalid {kind} response")
+        items = []
+        for row in rows[:limit]:
+            if not isinstance(row, dict):
+                _LOGGER.debug("Skipping an invalid %s row", kind)
+                continue
+            seconds = field(row, "seconds", float)
+            seconds = round(seconds, 3) if seconds is not None else None
+            if kind == "artists":
+                cover = row.get("image") or row.get("coverArt")
+                items.append(TopItem(field(row, "name", str), None, field(row, "plays", int), seconds,
+                                     cover if isinstance(cover, str) else None))
+            elif kind == "tracks":
+                cover = field(row, "id", str) if row.get("hasCoverArt") is True else None
+                items.append(TopItem(field(row, "title", str), field(row, "artist", str),
+                                     field(row, "plays", int), seconds, cover))
+            else:
+                cover = field(row, "albumId", str) if row.get("hasCoverArt") is True else None
+                items.append(TopItem(field(row, "name", str), field(row, "artist", str),
+                                     field(row, "plays", int), seconds, cover))
+        return items
