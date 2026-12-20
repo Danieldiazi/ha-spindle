@@ -4,7 +4,9 @@
 
 ## Español
 
-Spindle es el servidor de estadísticas de escucha de [Navidrome](https://www.navidrome.org/). Esta integración trae esas estadísticas a Home Assistant, solo en modo lectura, para cada usuario que elijas.
+[Spindle](https://github.com/xmorose/spindle) es un proyecto independiente de [xmorose](https://github.com/xmorose) que genera estadísticas de escucha para tu propio servidor [Navidrome](https://www.navidrome.org/). Es algo parecido a Last.fm o al Spotify Wrapped, pero autoalojado: registra lo que escuchas en su propia base de datos y lo muestra en una web con tus artistas, álbumes y canciones más escuchados, a qué horas escuchas, tus sesiones y un resumen del año.
+
+**ha-spindle** lleva esas estadísticas a Home Assistant, en modo de solo lectura y solo para los usuarios que elijas. Necesitas tener Spindle ya instalado y funcionando. Esta integración no es un proyecto oficial de Spindle ni de Navidrome.
 
 **Para qué sirve:**
 
@@ -203,7 +205,9 @@ En Linux con una versión de Python compatible con el Home Assistant que quieras
 
 ## English
 
-Spindle is the listening statistics server for [Navidrome](https://www.navidrome.org/). This integration brings those statistics into Home Assistant, read-only, for each user you choose.
+[Spindle](https://github.com/xmorose/spindle) is an independent project by [xmorose](https://github.com/xmorose) that builds listening statistics for your own [Navidrome](https://www.navidrome.org/) server. Think Last.fm or Spotify Wrapped, but self-hosted: it records what you play in its own database and shows your top artists, albums and tracks, when you listen, your sessions and a year in review in a web UI.
+
+**ha-spindle** brings those statistics into Home Assistant, read-only and only for the users you choose. You need Spindle already installed and running. This integration is not an official Spindle or Navidrome project.
 
 **Use cases:**
 
