@@ -121,13 +121,9 @@ async def test_top_sensors(hass: HomeAssistant):
     assert artist.attributes["plays"] == 7
     assert artist.attributes["minutes"] == 23.4
     assert "artist" not in artist.attributes
-    assert artist.attributes["top_5"][1] == {
-        "name": "Artist B",
-        "artist": None,
-        "plays": 5,
-        "minutes": 19.7,
-        "image": None,
-    }
+    second = dict(artist.attributes["top_5"][1])
+    assert second.pop("image").startswith(f"/api/spindle/cover/{entry.entry_id}/ar-b02?token=")
+    assert second == {"name": "Artist B", "artist": None, "plays": 5, "minutes": 19.7}
     track = state("7d:top_track")
     assert track.state == "Song One"
     assert track.attributes["artist"] == "Artist A"

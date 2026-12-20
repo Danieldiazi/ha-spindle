@@ -69,9 +69,13 @@ Estos nombres son estables y pensados para tarjetas como ApexCharts o Mushroom:
 | `plays` | Reproducciones del primero de la lista. |
 | `minutes` | Minutos escuchados del primero, con un decimal. |
 | `artist` | Artista del primero (solo en canción y álbum). |
-| `top_5` | Lista de hasta 5 objetos `{"name", "artist", "plays", "minutes", "image"}`, del más al menos escuchado. `artist` es `null` en el top de artistas. `image` es `null` hasta que lleguen las carátulas (fase 3). |
+| `top_5` | Lista de hasta 5 objetos `{"name", "artist", "plays", "minutes", "image"}`, del más al menos escuchado. `artist` es `null` en el top de artistas. `image` es la URL de la carátula servida por Home Assistant, o `null` si no hay. |
 
 El artista más escuchado cuenta cada artista por separado: una canción «A feat. B» suma para A y para B. `top_5` no se guarda en el historial para no llenar la base de datos. Si el rango no tiene escuchas, el sensor queda sin valor y `top_5` es una lista vacía.
+
+#### Carátulas
+
+«Última canción» y los sensores «más escuchado» muestran la carátula como imagen de la entidad, y cada elemento de `top_5` lleva su `image`. Home Assistant descarga la imagen de Spindle con el token de lectura y la sirve él mismo, así que el token nunca llega al navegador y las carátulas se ven también fuera de casa. La URL lleva una clave aleatoria que cambia al recargar la integración, y solo se sirven las carátulas de los datos actuales de los usuarios elegidos.
 
 #### Hora punta
 
@@ -146,7 +150,7 @@ Compara los valores con los de Spindle para el mismo usuario y rango. Reproduce 
 - **«No se puede conectar a Spindle»:** comprueba que la URL es accesible desde Home Assistant (no desde tu ordenador) y que el contenedor está en marcha.
 - **Las estadísticas a largo plazo avisan de un cambio de unidad:** en **Herramientas para desarrolladores → Estadísticas**, pulsa «Corregir» y actualiza la unidad.
 - **Una canción tarda en aparecer:** Navidrome envía el scrobble cuando has escuchado parte de la canción; después llega en el siguiente sondeo.
-- **No hay carátulas:** todavía no se muestran; llegarán cuando Spindle sirva correctamente `/api/cover/*`.
+- **No hay carátulas:** Spindle obtiene las imágenes de Navidrome con `NAVIDROME_URL`, `NAVIDROME_USER` y `NAVIDROME_PASSWORD`. Si su web tampoco muestra portadas, revisa esas variables (un `$` en la contraseña hay que escribirlo entre comillas simples o como `$$`) y recrea el contenedor.
 
 ### Pruebas
 
@@ -219,9 +223,13 @@ These names are stable and meant for cards such as ApexCharts or Mushroom:
 | `plays` | Plays of the first item. |
 | `minutes` | Minutes listened to the first item, one decimal. |
 | `artist` | Artist of the first item (track and album only). |
-| `top_5` | List of up to 5 objects `{"name", "artist", "plays", "minutes", "image"}`, most played first. `artist` is `null` for the artist top. `image` is `null` until cover art lands (phase 3). |
+| `top_5` | List of up to 5 objects `{"name", "artist", "plays", "minutes", "image"}`, most played first. `artist` is `null` for the artist top. `image` is the cover URL served by Home Assistant, or `null` if there is none. |
 
 The top artist counts each artist individually: a track by "A feat. B" counts for both A and B. `top_5` is not recorded in history to keep the database small. A range without plays leaves the sensor unknown with an empty `top_5`.
+
+#### Cover art
+
+"Last track" and the top sensors show the cover as their entity picture, and every `top_5` item has its `image`. Home Assistant downloads the image from Spindle with the read token and serves it itself, so the token never reaches the browser and covers also work away from home. The URL carries a random key that changes when the integration reloads, and only covers present in the current data of the selected users are served.
 
 #### Peak hour
 
@@ -296,7 +304,7 @@ Compare values against Spindle for the same user and period. Play a track and wa
 - **"Cannot connect to Spindle":** check that the URL is reachable from Home Assistant (not just from your computer) and that the container is running.
 - **Long-term statistics report a unit change:** in **Developer tools → Statistics**, select "Fix" and update the unit.
 - **A track takes a while to appear:** Navidrome scrobbles after part of the track has played; it then arrives with the next poll.
-- **No cover art:** not shown yet; it will arrive once Spindle serves `/api/cover/*` correctly.
+- **No cover art:** Spindle fetches images from Navidrome using `NAVIDROME_URL`, `NAVIDROME_USER` and `NAVIDROME_PASSWORD`. If Spindle's web UI shows no covers either, check those variables (a `$` in the password must be single-quoted or written as `$$`) and recreate the container.
 
 ### Tests
 

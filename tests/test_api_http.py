@@ -82,3 +82,22 @@ async def test_invalid_shapes(hass, aioclient_mock):
 def test_timestamp_out_of_range():
     assert timestamp({"playedAt": 10**20}, "playedAt") is None
     assert timestamp({}, "playedAt") is None
+
+
+async def test_cover_transport(hass, aioclient_mock):
+    client = SpindleApiClient(URL, "", async_get_clientsession(hass))
+    aioclient_mock.get(
+        f"{URL}/api/cover/a1", params={"size": "300"}, content=b"x", headers={"Content-Type": "image/png"}
+    )
+    aioclient_mock.get(f"{URL}/api/cover/a2", params={"size": "300"}, status=401)
+    aioclient_mock.get(f"{URL}/api/cover/a3", params={"size": "300"}, json={"error": "nope"})
+    aioclient_mock.get(f"{URL}/api/cover/a4", params={"size": "300"}, exc=aiohttp.ClientError())
+    assert await client.cover("a1") == (b"x", "image/png")
+    with pytest.raises(SpindleAuthError):
+        await client.cover("a2")
+    with pytest.raises(SpindleApiError):
+        await client.cover("a3")
+    with pytest.raises(SpindleConnectionError):
+        await client.cover("a4")
+    with pytest.raises(ValueError):
+        await client.cover("../etc")
