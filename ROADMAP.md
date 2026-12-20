@@ -55,10 +55,8 @@ and issues; this file gives the overview.
 
 ## Known external dependencies
 
-- **Spindle cover art**: on the reference installation `/api/cover/*` currently
-  returns `404 {"error":"no cover"}` for every ID, which points to Spindle's
-  Navidrome connection settings. Cover features in phase 3 are blocked until
-  covers work upstream.
+- **Spindle cover art** depends on Spindle's own Navidrome connection
+  settings; without them ha-spindle simply shows no pictures.
 - **Spindle API** is not formally versioned. Behaviour relied upon is
   documented in `AGENTS.md` and must be rechecked against the Spindle revision
   in use.

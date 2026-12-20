@@ -195,7 +195,7 @@ Compara los valores con los de Spindle para el mismo usuario y rango. Reproduce 
 - **«No se puede conectar a Spindle»:** comprueba que la URL es accesible desde Home Assistant (no desde tu ordenador) y que el contenedor está en marcha.
 - **Las estadísticas a largo plazo avisan de un cambio de unidad:** en **Herramientas para desarrolladores → Estadísticas**, pulsa «Corregir» y actualiza la unidad.
 - **Una canción tarda en aparecer:** Navidrome envía el scrobble cuando has escuchado parte de la canción; después llega en el siguiente sondeo.
-- **No hay carátulas:** Spindle obtiene las imágenes de Navidrome con `NAVIDROME_URL`, `NAVIDROME_USER` y `NAVIDROME_PASSWORD`. Si su web tampoco muestra portadas, revisa esas variables (un `$` en la contraseña hay que escribirlo entre comillas simples o como `$$`) y recrea el contenedor.
+- **No hay carátulas:** Spindle obtiene las imágenes de Navidrome con `NAVIDROME_URL`, `NAVIDROME_USER` y `NAVIDROME_PASSWORD`. Si su web tampoco muestra portadas, revisa esas variables y recrea el contenedor.
 
 ### Pruebas
 
@@ -394,7 +394,7 @@ Compare values against Spindle for the same user and period. Play a track and wa
 - **"Cannot connect to Spindle":** check that the URL is reachable from Home Assistant (not just from your computer) and that the container is running.
 - **Long-term statistics report a unit change:** in **Developer tools → Statistics**, select "Fix" and update the unit.
 - **A track takes a while to appear:** Navidrome scrobbles after part of the track has played; it then arrives with the next poll.
-- **No cover art:** Spindle fetches images from Navidrome using `NAVIDROME_URL`, `NAVIDROME_USER` and `NAVIDROME_PASSWORD`. If Spindle's web UI shows no covers either, check those variables (a `$` in the password must be single-quoted or written as `$$`) and recreate the container.
+- **No cover art:** Spindle fetches images from Navidrome using `NAVIDROME_URL`, `NAVIDROME_USER` and `NAVIDROME_PASSWORD`. If Spindle's web UI shows no covers either, check those variables and recreate the container.
 
 ### Tests
 
