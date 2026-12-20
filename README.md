@@ -26,7 +26,7 @@ En **Ajustes → Dispositivos y servicios → Spindle → Configurar** puedes ca
 - **Selección de usuarios:** solo el usuario por defecto, usuarios concretos o todos los actuales y futuros. Solo se consulta a los usuarios elegidos. Si quitas un usuario, se borran su dispositivo, sus entidades y su historial en Home Assistant. Si mantienes el modo «solo el usuario por defecto», se conserva la cuenta autorizada aunque Spindle cambie su usuario por defecto.
 - **Rangos:** últimos 7, 30 o 90 días, últimos 365 días (año móvil, no natural) y desde siempre. Cada rango crea sus sensores; los de «desde siempre» usan `total_increasing`. Si quitas un rango, se borran sus entidades.
 - **Intervalo de sondeo:** 5 minutos por defecto, mínimo 1.
-- **Umbral de «Escuchando ahora»:** 10 minutos por defecto; lo usará el sensor «Escuchando ahora» de la fase 2.
+- **Umbral de «Escuchando ahora»:** 10 minutos por defecto; lo usa el sensor «Escuchando ahora».
 
 Al guardar, la integración se recarga sola.
 
@@ -66,6 +66,10 @@ Spindle agrupa las escuchas con el desfase horario actual de Home Assistant. Si 
 
 Número de sesiones de escucha de los últimos 7 días, tal como las calcula Spindle. Atributos: `average_minutes` (duración media) y `last_session` (`started_at`, `ended_at`, `tracks`, `minutes`), que no se guarda en el historial.
 
+#### Escuchando ahora
+
+Sensor binario por usuario. Está activado mientras la última escucha sea más reciente que el umbral de las opciones (10 minutos por defecto) y se apaga justo al cumplirse el umbral, sin esperar al siguiente sondeo. Navidrome envía el scrobble cuando ya has escuchado parte de la canción, así que puede tardar en encenderse hasta un intervalo de sondeo.
+
 Compara los valores con los de Spindle para el mismo usuario y rango. Reproduce una canción y espera al siguiente sondeo (cada cinco minutos por defecto). Una cuenta sin escuchas tendrá ambos sensores de última escucha sin valor. Si desaparece una cuenta, sus entidades pasarán a no disponibles.
 
 ### Pruebas
@@ -96,7 +100,7 @@ Under **Settings → Devices & services → Spindle → Configure** you can chan
 - **User selection:** default user only, specific users, or all current and future users. Only the chosen users are queried. Removing a user deletes its device, entities and history in Home Assistant. Keeping "default user only" keeps the account authorised earlier even if Spindle's default user changes.
 - **Ranges:** last 7, 30 or 90 days, last 365 days (rolling, not the calendar year) and all time. Each range creates its own sensors; all-time sensors use `total_increasing`. Removing a range deletes its entities.
 - **Polling interval:** 5 minutes by default, minimum 1.
-- **Listening-now threshold:** 10 minutes by default; used by the phase 2 "Listening now" sensor.
+- **Listening-now threshold:** 10 minutes by default; used by the "Listening now" sensor.
 
 Saving reloads the integration.
 
@@ -135,6 +139,10 @@ Spindle groups plays using Home Assistant's current UTC offset. If the range spa
 #### Sessions (7d)
 
 Number of listening sessions in the last 7 days, as computed by Spindle. Attributes: `average_minutes` (mean duration) and `last_session` (`started_at`, `ended_at`, `tracks`, `minutes`), which is not recorded in history.
+
+#### Listening now
+
+Binary sensor per user. It is on while the last play is more recent than the threshold in the options (10 minutes by default) and turns off exactly when the threshold expires, without waiting for the next poll. Navidrome sends the scrobble after part of the track has played, so turning on can take up to one polling interval.
 
 Compare values against Spindle for the same user and period. Play a track and wait for the next poll (five minutes by default). Both last-listen sensors are unknown for accounts without any plays. When an account disappears, its entities become unavailable.
 

@@ -13,7 +13,7 @@ from .coordinator import SpindleCoordinator
 from .settings import Settings, entry_settings
 
 SpindleEntry = ConfigEntry[SpindleCoordinator]
-PLATFORMS = [Platform.SENSOR]
+PLATFORMS = [Platform.BINARY_SENSOR, Platform.SENSOR]
 
 _LOGGER = logging.getLogger(__name__)
 
