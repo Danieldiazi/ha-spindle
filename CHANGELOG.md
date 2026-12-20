@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+## [0.3.0](https://github.com/Danieldiazi/ha-spindle/releases/tag/v0.3.0) · 2026-12-20
+
+Completes phase 2.
+
+- Add diagnostics without the token, URL, usernames or listening data, and a server device with "Server status" and "Last successful update" diagnostic entities (#9).
+- Fire `spindle_new_play` for every new play and add a per-user "New play" event entity. Plays are deduplicated by track and time, no events are fired for existing history, and the last play seen survives restarts and reloads (#8).
+- Add a "Listening now" binary sensor per user that turns off exactly when the configured threshold expires (#7).
+- Add a sessions (7d) sensor with the average duration and the last session (#6).
+- Add a peak hour sensor per range with `hourly_plays` (24 values, local time) and `weekday_plays` (Monday first), not recorded (#5).
+- Add top artist, track and album sensors per range, with `plays`, `minutes`, `artist` and a `top_5` list (not recorded) for dashboards (#4).
+- Add a reconfigure flow to change the Spindle URL (and optionally the token) while keeping devices, entities, options and history (#3).
 - Ask for a new read token when Spindle rejects the current one (reauthentication), instead of leaving the entities unavailable. Error messages now point to `SPINDLE_READ_TOKEN` (#2).
 
 ## [0.2.0](https://github.com/Danieldiazi/ha-spindle/releases/tag/v0.2.0) · 2026-12-20

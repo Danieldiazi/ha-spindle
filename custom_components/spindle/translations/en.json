@@ -27,6 +27,14 @@
         "data": {
           "token": "Read token"
         }
+      },
+      "reconfigure": {
+        "title": "Change the Spindle server",
+        "description": "Devices, entities, options and history are kept. Leave the token empty to keep the current one.",
+        "data": {
+          "url": "URL",
+          "token": "Read token (optional)"
+        }
       }
     },
     "error": {
@@ -35,11 +43,13 @@
       "cannot_connect": "Cannot connect to Spindle. Check the URL and that the server is reachable from Home Assistant.",
       "unknown": "Unexpected response from Spindle.",
       "missing_default": "No default user available. Choose another mode.",
-      "choose_accounts": "Choose at least one available account."
+      "choose_accounts": "Choose at least one available account.",
+      "already_configured": "Another Spindle entry already uses this URL."
     },
     "abort": {
       "already_configured": "This server is already configured.",
-      "reauth_successful": "The read token was updated."
+      "reauth_successful": "The read token was updated.",
+      "reconfigure_successful": "The Spindle server was updated."
     }
   },
   "selector": {
@@ -105,6 +115,61 @@
       "tracks_all": {
         "name": "Distinct tracks (all time)",
         "unit_of_measurement": "tracks"
+      },
+      "top_artist": {
+        "name": "Top artist ({period})"
+      },
+      "top_artist_all": {
+        "name": "Top artist (all time)"
+      },
+      "top_track": {
+        "name": "Top track ({period})"
+      },
+      "top_track_all": {
+        "name": "Top track (all time)"
+      },
+      "top_album": {
+        "name": "Top album ({period})"
+      },
+      "top_album_all": {
+        "name": "Top album (all time)"
+      },
+      "peak_hour": {
+        "name": "Peak hour ({period})"
+      },
+      "peak_hour_all": {
+        "name": "Peak hour (all time)"
+      },
+      "sessions_7d": {
+        "name": "Sessions (7d)",
+        "unit_of_measurement": "sessions"
+      },
+      "server_status": {
+        "name": "Server status",
+        "state": {
+          "ok": "OK",
+          "unreachable": "Unreachable"
+        }
+      },
+      "last_update": {
+        "name": "Last successful update"
+      }
+    },
+    "binary_sensor": {
+      "listening_now": {
+        "name": "Listening now"
+      }
+    },
+    "event": {
+      "new_play": {
+        "name": "New play",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "new_play": "New play"
+            }
+          }
+        }
       }
     }
   },
@@ -123,7 +188,7 @@
           "mode": "Only the users chosen here are ever queried. New users are added automatically only with «All current and future users».",
           "ranges": "Each range creates its own sensors. «Last 365 days» is a rolling year, not the calendar year.",
           "interval": "How often Spindle is queried. Minimum 1 minute.",
-          "listening_threshold": "A user counts as listening now if the last play is more recent than this. Used by the upcoming «Listening now» sensor."
+          "listening_threshold": "A user counts as listening now if the last play is more recent than this."
         }
       },
       "accounts": {

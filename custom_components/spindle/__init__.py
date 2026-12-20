@@ -6,14 +6,16 @@ from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.storage import Store
 
 from .api import SpindleApiClient
 from .const import DOMAIN
 from .coordinator import SpindleCoordinator
+from .events import STORAGE_VERSION
 from .settings import Settings, entry_settings
 
 SpindleEntry = ConfigEntry[SpindleCoordinator]
-PLATFORMS = [Platform.SENSOR]
+PLATFORMS = [Platform.BINARY_SENSOR, Platform.EVENT, Platform.SENSOR]
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -22,6 +24,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: SpindleEntry) -> bool:
     _async_remove_stale_registry_entries(hass, entry, entry_settings(entry))
     api = SpindleApiClient(entry.data["url"], entry.data.get("token", ""), async_get_clientsession(hass))
     coordinator = SpindleCoordinator(hass, entry, api)
+    await coordinator.tracker.async_load()
+    if coordinator.settings.mode != "all":
+        coordinator.tracker.forget_except(coordinator.settings.accounts)
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
@@ -29,7 +34,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: SpindleEntry) -> bool:
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: SpindleEntry) -> bool:
-    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    unloaded = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    if unloaded:
+        await entry.runtime_data.tracker.async_flush()
+    return unloaded
 
 
 @callback
@@ -57,3 +65,8 @@ def _async_remove_stale_registry_entries(hass: HomeAssistant, entry: ConfigEntry
         period = parts[1]
         if period != "current" and period not in settings.ranges:
             entity_registry.async_remove(entity.entity_id)
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Delete the stored new-play markers together with the entry."""
+    await Store(hass, STORAGE_VERSION, f"spindle.{entry.entry_id}.plays").async_remove()

@@ -40,8 +40,8 @@ async def test_all_users_sensor_lifecycle(hass: HomeAssistant):
             return hass.states.get(entity(user, suffix).entity_id)
 
         registered = er.async_entries_for_config_entry(registry, entry.entry_id)
-        assert len(registered) == 12
-        assert sum(item.disabled_by is None for item in registered) == 10
+        assert len(registered) == 25
+        assert sum(item.disabled_by is None for item in registered) == 23
         assert entity("alice", "30d:tracks").disabled_by == er.RegistryEntryDisabler.INTEGRATION
         assert state("alice", "7d:tracks") is None
         assert state("alice", "7d:plays").state == "12"
@@ -56,7 +56,7 @@ async def test_all_users_sensor_lifecycle(hass: HomeAssistant):
         await entry.runtime_data.async_refresh()
         await hass.async_block_till_done()
         assert state("bob", "7d:plays").state == "12"
-        assert len(dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)) == 2
+        assert len(dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)) == 3  # two users + server
 
         users.return_value = catalog
         await entry.runtime_data.async_refresh()

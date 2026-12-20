@@ -47,6 +47,59 @@ class Play:
     played_at: datetime | None
 
 
+@dataclass(frozen=True)
+class TopItem:
+    """One row of a Spindle top list (artist, track or album)."""
+
+    name: str | None
+    artist: str | None
+    plays: int | None
+    seconds: float | None
+    cover_id: str | None
+    """Spindle cover identifier, kept for the phase 3 cover proxy; never sent to the frontend."""
+
+
+@dataclass(frozen=True)
+class Heatmap:
+    """Plays per local hour and weekday, built from Spindle's sparse heatmap."""
+
+    hourly: tuple[int, ...]
+    """24 values, index 0 = 00:00 local time."""
+    weekday: tuple[int, ...]
+    """7 values, Monday first."""
+
+    @property
+    def peak_hour(self) -> int | None:
+        """Hour with most plays; the earliest wins a tie. None without plays."""
+        best = max(self.hourly)
+        return self.hourly.index(best) if best > 0 else None
+
+
+@dataclass(frozen=True)
+class Session:
+    started_at: datetime | None
+    ended_at: datetime | None
+    track_count: int | None
+    seconds: float | None
+
+
+SESSION_LIMIT = 200
+RECENT_LIMIT = 100
+
+
+def timestamp(row: dict, key: str) -> datetime | None:
+    stamp = field(row, key, float)
+    try:
+        return datetime.fromtimestamp(stamp, UTC) if stamp is not None else None
+    except (OSError, OverflowError, ValueError):
+        _LOGGER.debug("Invalid Spindle timestamp %s", key)
+        return None
+
+
+TOP_KINDS = ("artists", "tracks", "albums")
+TOP_LIMIT = 5
+
+
 def field(row: dict, key: str, kind: type) -> Any:
     value = row.get(key)
     if type(value) is kind or (kind is float and type(value) is int):
@@ -63,9 +116,11 @@ class SpindleApiClient:
         self._session = session
 
     async def _get(self, path: str, **params: str) -> Any:
+        """GET a read endpoint; ``path`` is relative to /api unless it starts with a slash."""
+        url = f"{self.base_url}{path}" if path.startswith("/") else f"{self.base_url}/api/{path}"
         try:
             async with self._session.get(
-                f"{self.base_url}/api/{path}", params=params, headers=self._headers,
+                url, params=params, headers=self._headers,
                 timeout=aiohttp.ClientTimeout(total=10), allow_redirects=False,
             ) as response:
                 if response.status in (401, 403):
@@ -97,17 +152,86 @@ class SpindleApiClient:
                       field(row, "distinctTracks", int))
 
     async def last_play(self, user: str) -> Play | None:
-        rows = await self._get("recent", user=user)
+        plays = await self.recent(user, 1)
+        return plays[0] if plays else None
+
+    async def recent(self, user: str, limit: int = RECENT_LIMIT) -> list[Play]:
+        """Return the latest plays, most recent first."""
+        rows = await self._get("recent", user=user, limit=str(limit))
         if not isinstance(rows, list) or (rows and not isinstance(rows[0], dict)):
             raise SpindleApiError("Invalid recent response")
-        if not rows:
-            return None
-        row = rows[0]
-        stamp = field(row, "playedAt", float)
-        try:
-            when = datetime.fromtimestamp(stamp, UTC) if stamp is not None else None
-        except (OSError, OverflowError, ValueError):
-            _LOGGER.debug("Invalid Spindle timestamp")
-            when = None
-        return Play(field(row, "id", str), field(row, "title", str), field(row, "artist", str),
-                    field(row, "album", str), when)
+        return [Play(field(row, "id", str), field(row, "title", str), field(row, "artist", str),
+                     field(row, "album", str), timestamp(row, "playedAt"))
+                for row in rows[:limit] if isinstance(row, dict)]
+
+    async def tops(self, user: str, period: str, kind: str, limit: int = TOP_LIMIT) -> list[TopItem]:
+        """Return the most played artists, tracks or albums, most played first."""
+        if kind not in TOP_KINDS:
+            raise ValueError(kind)
+        rows = await self._get(f"tops/{kind}", user=user, range=period, limit=str(limit))
+        if not isinstance(rows, list):
+            raise SpindleApiError(f"Invalid {kind} response")
+        items = []
+        for row in rows[:limit]:
+            if not isinstance(row, dict):
+                _LOGGER.debug("Skipping an invalid %s row", kind)
+                continue
+            seconds = field(row, "seconds", float)
+            seconds = round(seconds, 3) if seconds is not None else None
+            if kind == "artists":
+                cover = row.get("image") or row.get("coverArt")
+                items.append(TopItem(field(row, "name", str), None, field(row, "plays", int), seconds,
+                                     cover if isinstance(cover, str) else None))
+            elif kind == "tracks":
+                cover = field(row, "id", str) if row.get("hasCoverArt") is True else None
+                items.append(TopItem(field(row, "title", str), field(row, "artist", str),
+                                     field(row, "plays", int), seconds, cover))
+            else:
+                cover = field(row, "albumId", str) if row.get("hasCoverArt") is True else None
+                items.append(TopItem(field(row, "name", str), field(row, "artist", str),
+                                     field(row, "plays", int), seconds, cover))
+        return items
+
+    async def heatmap(self, user: str, period: str, tz_offset: int) -> Heatmap:
+        """Return plays per hour and weekday in local time.
+
+        Spindle groups plays by ``played_at + tz`` (seconds), so passing the
+        current UTC offset of Home Assistant's time zone yields local hours.
+        A range spanning a daylight-saving change uses this single offset.
+        Spindle's ``weekday`` is 0 = Sunday; the result is Monday first.
+        """
+        rows = await self._get("heatmap", user=user, range=period, tz=str(int(tz_offset)))
+        if not isinstance(rows, list):
+            raise SpindleApiError("Invalid heatmap response")
+        hourly = [0] * 24
+        weekday = [0] * 7
+        for row in rows:
+            if not isinstance(row, dict):
+                continue
+            day, hour, plays = row.get("weekday"), row.get("hour"), row.get("plays")
+            if not all(type(v) is int for v in (day, hour, plays)) or not (0 <= day <= 6 and 0 <= hour <= 23) \
+                    or plays < 0:
+                _LOGGER.debug("Skipping an invalid heatmap cell")
+                continue
+            hourly[hour] += plays
+            weekday[(day + 6) % 7] += plays
+        return Heatmap(tuple(hourly), tuple(weekday))
+
+    async def sessions(self, user: str, period: str = "7d") -> list[Session]:
+        """Return listening sessions, most recent first (track lists are not kept)."""
+        rows = await self._get("sessions", user=user, range=period, limit=str(SESSION_LIMIT))
+        if not isinstance(rows, list):
+            raise SpindleApiError("Invalid sessions response")
+        sessions = []
+        for row in rows:
+            if not isinstance(row, dict):
+                continue
+            seconds = field(row, "seconds", float)
+            sessions.append(Session(timestamp(row, "startedAt"), timestamp(row, "endedAt"),
+                                    field(row, "trackCount", int), round(seconds, 3) if seconds is not None else None))
+        return sessions
+
+    async def health(self) -> bool:
+        """Return whether Spindle answers its unauthenticated health check."""
+        data = await self._get("/health")
+        return isinstance(data, dict) and data.get("status") == "ok"

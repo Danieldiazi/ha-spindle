@@ -15,6 +15,10 @@
 3. Introduce `http://<HOST-SPINDLE>:3590` sustituyendo el marcador por el host accesible desde HA. Deja vacío el token para acceso anónimo. Si el servidor ya exige autenticación, introduce el token de lectura durante el alta. Si más adelante el servidor rechaza el token (porque lo has cambiado o activado), Home Assistant mostrará un aviso de **reautenticación** en Ajustes → Dispositivos y servicios: introduce el nuevo valor de `SPINDLE_READ_TOKEN` (o déjalo vacío si el servidor ya no pide autenticación) y la integración se recargará sola, sin perder entidades ni historial.
 4. Elige el usuario por defecto, varias cuentas concretas o todos los usuarios actuales y futuros. El primer modo guarda la cuenta autorizada durante el alta. El modo «Todos» incorpora cuentas nuevas en el siguiente sondeo. HA registra en su historial qué escucha cada usuario elegido y cuándo.
 
+### Cambiar la URL del servidor
+
+Si Spindle cambia de dirección, en **Ajustes → Dispositivos y servicios → Spindle → ⋮ → Reconfigurar** introduce la nueva URL. Se conservan dispositivos, entidades, opciones e historial. Deja el token vacío para mantener el actual.
+
 ### Opciones
 
 En **Ajustes → Dispositivos y servicios → Spindle → Configurar** puedes cambiar:
@@ -22,17 +26,76 @@ En **Ajustes → Dispositivos y servicios → Spindle → Configurar** puedes ca
 - **Selección de usuarios:** solo el usuario por defecto, usuarios concretos o todos los actuales y futuros. Solo se consulta a los usuarios elegidos. Si quitas un usuario, se borran su dispositivo, sus entidades y su historial en Home Assistant. Si mantienes el modo «solo el usuario por defecto», se conserva la cuenta autorizada aunque Spindle cambie su usuario por defecto.
 - **Rangos:** últimos 7, 30 o 90 días, últimos 365 días (año móvil, no natural) y desde siempre. Cada rango crea sus sensores; los de «desde siempre» usan `total_increasing`. Si quitas un rango, se borran sus entidades.
 - **Intervalo de sondeo:** 5 minutos por defecto, mínimo 1.
-- **Umbral de «Escuchando ahora»:** 10 minutos por defecto; lo usará el sensor «Escuchando ahora» de la fase 2.
+- **Umbral de «Escuchando ahora»:** 10 minutos por defecto; lo usa el sensor «Escuchando ahora».
 
 Al guardar, la integración se recarga sola.
 
 ### Sensores y comprobación
 
-Cada usuario tiene **10 sensores activos y 2 desactivados**. Para cada rango activado (por defecto `7d` y `30d`) se muestran reproducciones, tiempo escuchado, artistas distintos y álbumes distintos. «Canciones distintas» es un sensor adicional por rango que puedes habilitar en la página del dispositivo. «Última canción» muestra artista y título con los atributos `track_id`, `title`, `artist`, `album` y `played_at`. «Última escucha» es una marca de tiempo UTC que Home Assistant presenta en la hora local.
+Con los rangos por defecto, cada usuario tiene **19 sensores activos y 2 desactivados**, además del sensor binario «Escuchando ahora» y la entidad de evento «Nueva escucha». Para cada rango activado (por defecto `7d` y `30d`) se muestran reproducciones, tiempo escuchado, artistas distintos, álbumes distintos el artista, la canción y el álbum más escuchados, y la hora punta. «Canciones distintas» es un sensor adicional por rango que puedes habilitar en la página del dispositivo. «Última canción» muestra artista y título con los atributos `track_id`, `title`, `artist`, `album` y `played_at`. «Última escucha» es una marca de tiempo UTC que Home Assistant presenta en la hora local.
 
 La duración se recibe en segundos y se muestra por defecto en horas con un decimal. Los totales móviles usan `measurement` para conservar mínimos, máximos y medias del valor de la ventana. Una media semanal de 42 significa que el contador de siete días marcó 42 de media durante el intervalo del gráfico. Para saber cuántas escuchas hubo un día concreto se necesitan datos diarios.
 
 **Idioma y estadísticas.** Los sensores de recuento usan unidades traducidas según el idioma general configurado en Home Assistant. Cambiar solo el idioma de tu perfil no modifica esas unidades. Si cambias el idioma general, una unidad como `reproducciones` puede pasar a `plays` y Home Assistant puede avisar de un cambio de unidad en las estadísticas a largo plazo. Revisa el sensor en **Herramientas para desarrolladores → Estadísticas**. Si únicamente ha cambiado el texto de la unidad, los valores numéricos representan el mismo recuento.
+
+#### Atributos de los sensores «más escuchado»
+
+Estos nombres son estables y pensados para tarjetas como ApexCharts o Mushroom:
+
+| Atributo | Contenido |
+|---|---|
+| `plays` | Reproducciones del primero de la lista. |
+| `minutes` | Minutos escuchados del primero, con un decimal. |
+| `artist` | Artista del primero (solo en canción y álbum). |
+| `top_5` | Lista de hasta 5 objetos `{"name", "artist", "plays", "minutes", "image"}`, del más al menos escuchado. `artist` es `null` en el top de artistas. `image` es `null` hasta que lleguen las carátulas (fase 3). |
+
+El artista más escuchado cuenta cada artista por separado: una canción «A feat. B» suma para A y para B. `top_5` no se guarda en el historial para no llenar la base de datos. Si el rango no tiene escuchas, el sensor queda sin valor y `top_5` es una lista vacía.
+
+#### Hora punta
+
+«Hora punta» muestra la hora local con más escuchas del rango (por ejemplo `18:00`; en caso de empate, la más temprana). Atributos estables, que no se guardan en el historial:
+
+| Atributo | Contenido |
+|---|---|
+| `hourly_plays` | 24 enteros; el índice 0 son las 00:00 en la hora local de Home Assistant. Listo para un gráfico de barras de ApexCharts con `data_generator`. |
+| `weekday_plays` | 7 enteros, de lunes a domingo. |
+
+Spindle agrupa las escuchas con el desfase horario actual de Home Assistant. Si el rango incluye un cambio de hora (marzo u octubre), las escuchas anteriores al cambio quedan desplazadas una hora.
+
+#### Sesiones (7d)
+
+Número de sesiones de escucha de los últimos 7 días, tal como las calcula Spindle. Atributos: `average_minutes` (duración media) y `last_session` (`started_at`, `ended_at`, `tracks`, `minutes`), que no se guarda en el historial.
+
+#### Escuchando ahora
+
+Sensor binario por usuario. Está activado mientras la última escucha sea más reciente que el umbral de las opciones (10 minutos por defecto) y se apaga justo al cumplirse el umbral, sin esperar al siguiente sondeo. Navidrome envía el scrobble cuando ya has escuchado parte de la canción, así que puede tardar en encenderse hasta un intervalo de sondeo.
+
+#### Nuevas escuchas: evento `spindle_new_play`
+
+Cada escucha nueva que aparece en Spindle desde el sondeo anterior lanza el evento `spindle_new_play` en el bus de Home Assistant y activa la entidad de evento «Nueva escucha» del usuario. Datos del evento: `user`, `track_id`, `title`, `artist`, `album` y `played_at` (ISO 8601, UTC). Una canción repetida cuenta como escucha nueva cada vez.
+
+- En el primer arranque no se lanzan eventos del historial.
+- La última escucha vista se guarda por usuario, así que reiniciar Home Assistant o recargar la integración no repite eventos.
+- Solo hay eventos de los usuarios elegidos.
+- Se revisan las últimas 100 escuchas en cada sondeo; si entre dos sondeos hubiera más, se perderían las más antiguas y quedaría un aviso en el log.
+
+Ejemplo de automatización:
+
+```yaml
+triggers:
+  - trigger: event
+    event_type: spindle_new_play
+    event_data:
+      user: alice
+actions:
+  - action: notify.notify
+    data:
+      message: "{{ trigger.event.data.artist }} – {{ trigger.event.data.title }}"
+```
+
+#### Diagnóstico
+
+Hay además un dispositivo «Spindle» (el servidor) con dos entidades de diagnóstico: «Estado del servidor» (`ok` o `unreachable`, según el `/health` de Spindle) y «Última actualización correcta». La descarga de diagnósticos de la integración no incluye el token, la URL, los nombres de usuario ni ningún dato de escucha: solo ajustes, recuentos y errores.
 
 Compara los valores con los de Spindle para el mismo usuario y rango. Reproduce una canción y espera al siguiente sondeo (cada cinco minutos por defecto). Una cuenta sin escuchas tendrá ambos sensores de última escucha sin valor. Si desaparece una cuenta, sus entidades pasarán a no disponibles.
 
@@ -53,6 +116,10 @@ En Linux con una versión de Python compatible con el Home Assistant que quieras
 3. Enter `http://<HOST-SPINDLE>:3590` with a hostname reachable from HA. Leave the token blank for anonymous access. If the server already requires authentication, enter the read token during setup. If the server later rejects the token (because you changed or enabled it), Home Assistant shows a **reauthentication** prompt under Settings → Devices & services: enter the new `SPINDLE_READ_TOKEN` value (or leave it empty if the server no longer requires authentication) and the integration reloads without losing entities or history.
 4. Choose the default user, specific accounts, or all current and future users. The first mode remembers the account authorized at setup. All-users mode adds new accounts on the next poll. HA records what each selected user listens to and when.
 
+### Changing the server URL
+
+If Spindle moves, open **Settings → Devices & services → Spindle → ⋮ → Reconfigure** and enter the new URL. Devices, entities, options and history are kept. Leave the token empty to keep the current one.
+
 ### Options
 
 Under **Settings → Devices & services → Spindle → Configure** you can change:
@@ -60,17 +127,76 @@ Under **Settings → Devices & services → Spindle → Configure** you can chan
 - **User selection:** default user only, specific users, or all current and future users. Only the chosen users are queried. Removing a user deletes its device, entities and history in Home Assistant. Keeping "default user only" keeps the account authorised earlier even if Spindle's default user changes.
 - **Ranges:** last 7, 30 or 90 days, last 365 days (rolling, not the calendar year) and all time. Each range creates its own sensors; all-time sensors use `total_increasing`. Removing a range deletes its entities.
 - **Polling interval:** 5 minutes by default, minimum 1.
-- **Listening-now threshold:** 10 minutes by default; used by the phase 2 "Listening now" sensor.
+- **Listening-now threshold:** 10 minutes by default; used by the "Listening now" sensor.
 
 Saving reloads the integration.
 
 ### Sensors and verification
 
-Each user has **10 enabled and 2 disabled sensors**. Each enabled period (`7d` and `30d` by default) shows plays, listening time, distinct artists and distinct albums. An additional distinct-tracks sensor per period can be enabled on the device page. Last track shows the artist and title and exposes `track_id`, `title`, `artist`, `album` and `played_at`. Last listen is a UTC timestamp displayed in local time by Home Assistant.
+With the default ranges each user has **19 enabled and 2 disabled sensors**, plus the "Listening now" binary sensor and the "New play" event entity. Each enabled period (`7d` and `30d` by default) shows plays, listening time, distinct artists, distinct albums the top artist, track and album, and the peak hour. An additional distinct-tracks sensor per period can be enabled on the device page. Last track shows the artist and title and exposes `track_id`, `title`, `artist`, `album` and `played_at`. Last listen is a UTC timestamp displayed in local time by Home Assistant.
 
 Duration arrives in seconds and displays in hours with one decimal place by default. Rolling totals use `measurement` to retain the minimum, maximum and mean of the window value. A mean of 42 for the seven-day plays sensor means the seven-day counter averaged 42 during the chart interval. Counting plays on a specific day requires daily data.
 
 **Language and statistics.** Count sensors use units translated into the configured Home Assistant system language. Changing only your profile language leaves those units unchanged. If you change the system language, a unit such as `plays` may become `reproducciones` and Home Assistant may report a unit change for long-term statistics. Review the sensor under **Developer tools → Statistics**. When only the unit label has changed, the numbers still represent the same count.
+
+#### Top sensor attributes
+
+These names are stable and meant for cards such as ApexCharts or Mushroom:
+
+| Attribute | Content |
+|---|---|
+| `plays` | Plays of the first item. |
+| `minutes` | Minutes listened to the first item, one decimal. |
+| `artist` | Artist of the first item (track and album only). |
+| `top_5` | List of up to 5 objects `{"name", "artist", "plays", "minutes", "image"}`, most played first. `artist` is `null` for the artist top. `image` is `null` until cover art lands (phase 3). |
+
+The top artist counts each artist individually: a track by "A feat. B" counts for both A and B. `top_5` is not recorded in history to keep the database small. A range without plays leaves the sensor unknown with an empty `top_5`.
+
+#### Peak hour
+
+"Peak hour" shows the local hour with most plays in the range (for example `18:00`; ties go to the earliest hour). Stable attributes, not recorded in history:
+
+| Attribute | Content |
+|---|---|
+| `hourly_plays` | 24 integers; index 0 is 00:00 in Home Assistant's local time. Ready for an ApexCharts bar chart with `data_generator`. |
+| `weekday_plays` | 7 integers, Monday to Sunday. |
+
+Spindle groups plays using Home Assistant's current UTC offset. If the range spans a daylight-saving change (March or October), plays before the change are shifted by one hour.
+
+#### Sessions (7d)
+
+Number of listening sessions in the last 7 days, as computed by Spindle. Attributes: `average_minutes` (mean duration) and `last_session` (`started_at`, `ended_at`, `tracks`, `minutes`), which is not recorded in history.
+
+#### Listening now
+
+Binary sensor per user. It is on while the last play is more recent than the threshold in the options (10 minutes by default) and turns off exactly when the threshold expires, without waiting for the next poll. Navidrome sends the scrobble after part of the track has played, so turning on can take up to one polling interval.
+
+#### New plays: `spindle_new_play` event
+
+Every play that appears in Spindle since the previous poll fires `spindle_new_play` on Home Assistant's event bus and triggers the user's "New play" event entity. Event data: `user`, `track_id`, `title`, `artist`, `album` and `played_at` (ISO 8601, UTC). A repeated track counts as a new play each time.
+
+- No events are fired for existing history on the first start.
+- The last play seen is stored per user, so restarting Home Assistant or reloading the integration does not repeat events.
+- Events are only fired for the selected users.
+- The last 100 plays are checked on every poll; if there were more between two polls, the oldest would be skipped and a warning logged.
+
+Example automation:
+
+```yaml
+triggers:
+  - trigger: event
+    event_type: spindle_new_play
+    event_data:
+      user: alice
+actions:
+  - action: notify.notify
+    data:
+      message: "{{ trigger.event.data.artist }} – {{ trigger.event.data.title }}"
+```
+
+#### Diagnostics
+
+A "Spindle" device (the server) has two diagnostic entities: "Server status" (`ok` or `unreachable`, from Spindle's `/health`) and "Last successful update". The integration's diagnostics download contains no token, URL, usernames or listening data: only settings, counts and errors.
 
 Compare values against Spindle for the same user and period. Play a track and wait for the next poll (five minutes by default). Both last-listen sensors are unknown for accounts without any plays. When an account disappears, its entities become unavailable.
 
