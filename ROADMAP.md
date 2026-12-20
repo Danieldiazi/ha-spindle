@@ -12,7 +12,7 @@ and issues; this file gives the overview.
 |---|---|---|---|
 | 1 | Phase 1 – Functional skeleton | API client, config flow, coordinator, totals and last-track sensors | ✅ Released (v0.1.0–v0.1.2), pending validation |
 | 2 | Phase 2 – Complete entities | Tops, peak hour, sessions, listening now, new-play events, options, reauth, reconfigure, diagnostics | ✅ Released (v0.2.0–v0.3.0), pending validation |
-| 3 | Phase 3 – Polish and HACS | Cover proxy, `get_stats` service, new-user repairs, CI hardening, documentation | Planned |
+| 3 | Phase 3 – Polish and HACS | Cover proxy, `get_stats` service, new-user repairs, CI hardening, documentation | 🟡 Released in v0.4.0 except cover art (#10, blocked) and screenshots (#14) |
 | 4 | Phase 4 – Dashboard | Lovelace dashboard with existing cards and a gap analysis | Planned |
 | 5 | Phase 5 – Custom card | `spindle-card`, only for gaps approved after phase 4 | Requires approval |
 
