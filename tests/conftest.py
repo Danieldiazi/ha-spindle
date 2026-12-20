@@ -16,8 +16,13 @@ def default_tops(request):
 
     from custom_components.spindle.api import SpindleApiClient
 
-    if request.node.get_closest_marker("real_tops"):
+    if request.node.get_closest_marker("real_api"):
         yield
         return
-    with patch.object(SpindleApiClient, "tops", return_value=[]):
+    from custom_components.spindle.api import Heatmap
+
+    with (
+        patch.object(SpindleApiClient, "tops", return_value=[]),
+        patch.object(SpindleApiClient, "heatmap", return_value=Heatmap((0,) * 24, (0,) * 7)),
+    ):
         yield

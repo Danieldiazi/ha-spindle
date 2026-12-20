@@ -8,8 +8,9 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+from homeassistant.util import dt as dt_util
 
-from .api import TOP_KINDS, Play, SpindleApiClient, SpindleApiError, SpindleAuthError, TopItem, Totals
+from .api import TOP_KINDS, Heatmap, Play, SpindleApiClient, SpindleApiError, SpindleAuthError, TopItem, Totals
 from .const import DOMAIN
 from .settings import entry_settings
 
@@ -23,6 +24,8 @@ class Snapshot:
     recent_ok: bool
     # period -> kind ("artists", "tracks", "albums") -> items; a missing key means the request failed.
     tops: dict[str, dict[str, list[TopItem]]] = field(default_factory=dict)
+    # period -> heatmap in local time; a missing key means the request failed.
+    heatmaps: dict[str, Heatmap] = field(default_factory=dict)
 
 
 class SpindleCoordinator(DataUpdateCoordinator[dict[str, Snapshot]]):
@@ -46,19 +49,23 @@ class SpindleCoordinator(DataUpdateCoordinator[dict[str, Snapshot]]):
     async def _user(self, name: str) -> Snapshot:
         ranges = self.settings.ranges
         pairs = [(period, kind) for period in ranges for kind in TOP_KINDS]
+        offset = int(dt_util.now().utcoffset().total_seconds())
         recent, *rest = await asyncio.gather(
             self._request(self.api.last_play, name),
             *(self._request(self.api.totals, name, period) for period in ranges),
+            *(self._request(self.api.heatmap, name, period, offset) for period in ranges),
             *(self._request(self.api.tops, name, period, kind) for period, kind in pairs),
         )
-        totals, top_results = rest[:len(ranges)], rest[len(ranges):]
+        count = len(ranges)
+        totals, heat_results, top_results = rest[:count], rest[count:2 * count], rest[2 * count:]
+        heatmaps = {period: result for period, result in zip(ranges, heat_results) if isinstance(result, Heatmap)}
         tops: dict[str, dict[str, list[TopItem]]] = {}
         for (period, kind), result in zip(pairs, top_results):
             if isinstance(result, list):
                 tops.setdefault(period, {})[kind] = result
         return Snapshot({key: value for key, value in zip(ranges, totals) if isinstance(value, Totals)},
                         recent if isinstance(recent, Play) else None, not isinstance(recent, SpindleApiError),
-                        tops)
+                        tops, heatmaps)
 
     async def _async_update_data(self) -> dict[str, Snapshot]:
         users = await self._request(self.api.users)

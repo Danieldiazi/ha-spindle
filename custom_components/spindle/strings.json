@@ -133,6 +133,12 @@
       },
       "top_album_all": {
         "name": "Top album (all time)"
+      },
+      "peak_hour": {
+        "name": "Peak hour ({period})"
+      },
+      "peak_hour_all": {
+        "name": "Peak hour (all time)"
       }
     }
   },

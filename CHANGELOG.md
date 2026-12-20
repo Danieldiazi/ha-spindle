@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Add a peak hour sensor per range with `hourly_plays` (24 values, local time) and `weekday_plays` (Monday first), not recorded (#5).
 - Add top artist, track and album sensors per range, with `plays`, `minutes`, `artist` and a `top_5` list (not recorded) for dashboards (#4).
 - Add a reconfigure flow to change the Spindle URL (and optionally the token) while keeping devices, entities, options and history (#3).
 - Ask for a new read token when Spindle rejects the current one (reauthentication), instead of leaving the entities unavailable. Error messages now point to `SPINDLE_READ_TOKEN` (#2).
