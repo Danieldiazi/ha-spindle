@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## [0.4.1](https://github.com/Danieldiazi/ha-spindle/releases/tag/v0.4.1) · 2026-12-20
+
+- Fix: plays detected by the first poll after a restart now also trigger the "New play" event entity, not only the `spindle_new_play` bus event.
+
 ## [0.4.0](https://github.com/Danieldiazi/ha-spindle/releases/tag/v0.4.0) · 2026-12-20
 
 - Add a Galician translation (#15).

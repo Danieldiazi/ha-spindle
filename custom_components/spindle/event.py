@@ -38,6 +38,7 @@ class SpindleNewPlay(CoordinatorEntity, EventEntity):
         self.user = user
         identity = f"{entry.entry_id}:{user}"
         self._attr_unique_id = f"{identity}:current:new_play"
+        self._handled: object | None = None
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, identity)},
             name=f"Spindle – {user}",
@@ -50,12 +51,26 @@ class SpindleNewPlay(CoordinatorEntity, EventEntity):
         snapshot = self.coordinator.data.get(self.user)
         return bool(super().available and snapshot and snapshot.recent_ok)
 
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        # Plays found by the refresh that ran before this entity existed (for
+        # example right after a restart) would otherwise only reach the bus.
+        self._trigger_new_plays()
+
     @callback
     def _handle_coordinator_update(self) -> None:
-        snapshot = self.coordinator.data.get(self.user)
-        for play in snapshot.new_plays if snapshot else ():
-            data = play_event_data(self.user, play)
-            data.pop("user")
-            self._trigger_event("new_play", data)
-            self.async_write_ha_state()
+        self._trigger_new_plays()
         super()._handle_coordinator_update()
+
+    @callback
+    def _trigger_new_plays(self) -> None:
+        data = self.coordinator.data
+        if data is None or data is self._handled:
+            return
+        self._handled = data
+        snapshot = data.get(self.user)
+        for play in snapshot.new_plays if snapshot else ():
+            event = play_event_data(self.user, play)
+            event.pop("user")
+            self._trigger_event("new_play", event)
+            self.async_write_ha_state()

@@ -91,3 +91,29 @@ async def test_tracker_forgets_removed_users(hass: HomeAssistant):
     assert tracker.new_plays("bob", [play("b2", 5)]) == []  # baseline again, no event
     assert tracker.new_plays("alice", [play("a2", 5), play("a1", 0)]) == [play("a2", 5)]
     assert tracker.new_plays("alice", []) == []
+
+
+async def test_event_entity_gets_plays_found_at_startup(hass: HomeAssistant, hass_storage):
+    entry = MockConfigEntry(domain="spindle", data={"url": URL, "token": "", "mode": "all"})
+    entry.add_to_hass(hass)
+    # Marker stored before a restart; a play happened while Home Assistant was down.
+    hass_storage[f"spindle.{entry.entry_id}.plays"] = {
+        "version": 1,
+        "minor_version": 1,
+        "key": f"spindle.{entry.entry_id}.plays",
+        "data": {"alice": {"played_at": int(T0.timestamp()), "ids": ["a1"]}},
+    }
+    events = async_capture_events(hass, EVENT_NEW_PLAY)
+    history = {"alice": [play("a2", 4), play("a1", 0)], "bob": []}
+    with (
+        patch.object(SpindleApiClient, "users", return_value=Users(("alice",), "alice")),
+        patch.object(SpindleApiClient, "totals", return_value=Totals(1, 60, 1, 1, 1)),
+        patch.object(SpindleApiClient, "recent", side_effect=lambda user, limit=100: list(history[user])),
+    ):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+    assert [e.data["track_id"] for e in events] == ["a2"]
+    entity_id = er.async_get(hass).async_get_entity_id("event", "spindle", f"{entry.entry_id}:alice:current:new_play")
+    state = hass.states.get(entity_id)
+    assert state.attributes["event_type"] == "new_play"
+    assert state.attributes["track_id"] == "a2"
