@@ -9,7 +9,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from . import SpindleEntry
-from .const import DOMAIN, RANGES
+from .const import DOMAIN, RANGE_LABELS
 
 PARALLEL_UPDATES = 0
 
@@ -22,7 +22,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SpindleEntry, async_add_
     def add_new_users() -> None:
         new = set(coordinator.data).difference(known)
         for name in sorted(new):
-            entities = [SpindleSensor(entry, name, key, period) for period in RANGES
+            entities = [SpindleSensor(entry, name, key, period) for period in coordinator.settings.ranges
                         for key in ("plays", "seconds", "artists", "albums", "tracks")]
             entities.append(SpindleSensor(entry, name, "last_track"))
             entities.append(SpindleSensor(entry, name, "last_played_at"))
@@ -44,12 +44,13 @@ class SpindleSensor(CoordinatorEntity, SensorEntity):
         self.period = period
         identity = f"{entry.entry_id}:{user}"
         self._attr_unique_id = f"{identity}:{period or 'current'}:{key}"
-        self._attr_translation_key = key
+        self._attr_translation_key = f"{key}_all" if period == "all" else key
         if period:
             self._attr_state_class = (
                 SensorStateClass.TOTAL_INCREASING if period == "all" else SensorStateClass.MEASUREMENT
             )
-            self._attr_translation_placeholders = {"period": period}
+            if period != "all":
+                self._attr_translation_placeholders = {"period": RANGE_LABELS[period]}
         self._attr_device_info = DeviceInfo(identifiers={(DOMAIN, identity)}, name=f"Spindle – {user}",
                                             manufacturer="Spindle", configuration_url=entry.data["url"])
         if key == "tracks":

@@ -41,6 +41,15 @@
         "selected": "Usuarios concretos",
         "all": "Todos los usuarios actuales y futuros"
       }
+    },
+    "range": {
+      "options": {
+        "7d": "Últimos 7 días",
+        "30d": "Últimos 30 días",
+        "90d": "Últimos 90 días",
+        "year": "Últimos 365 días",
+        "all": "Desde siempre"
+      }
     }
   },
   "entity": {
@@ -69,7 +78,61 @@
       },
       "last_played_at": {
         "name": "Última escucha"
+      },
+      "plays_all": {
+        "name": "Reproducciones (total)",
+        "unit_of_measurement": "reproducciones"
+      },
+      "seconds_all": {
+        "name": "Tiempo escuchado (total)"
+      },
+      "artists_all": {
+        "name": "Artistas distintos (total)",
+        "unit_of_measurement": "artistas"
+      },
+      "albums_all": {
+        "name": "Álbumes distintos (total)",
+        "unit_of_measurement": "álbumes"
+      },
+      "tracks_all": {
+        "name": "Canciones distintas (total)",
+        "unit_of_measurement": "canciones"
       }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opciones de Spindle",
+        "description": "Los datos de cada usuario elegido (qué escucha y cuándo) se guardarán en el historial de Home Assistant. Si quitas un usuario o un rango, se borran sus entidades.",
+        "data": {
+          "mode": "Selección de usuarios",
+          "ranges": "Rangos",
+          "interval": "Intervalo de sondeo",
+          "listening_threshold": "Umbral de «Escuchando ahora»"
+        },
+        "data_description": {
+          "mode": "Solo se consultan los usuarios elegidos aquí. Los usuarios nuevos solo se añaden solos con «Todos los usuarios actuales y futuros».",
+          "ranges": "Cada rango crea sus propios sensores. «Últimos 365 días» es un año móvil, no el año natural.",
+          "interval": "Cada cuánto se consulta Spindle. Mínimo 1 minuto.",
+          "listening_threshold": "Un usuario cuenta como «escuchando ahora» si su última escucha es más reciente que esto. Lo usará el próximo sensor «Escuchando ahora»."
+        }
+      },
+      "accounts": {
+        "title": "Elegir cuentas",
+        "description": "Los usuarios que quites aquí pierden su dispositivo, sus entidades y su historial en Home Assistant.",
+        "data": {
+          "accounts": "Cuentas"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "El servidor ha rechazado el token de lectura. Revisa SPINDLE_READ_TOKEN.",
+      "cannot_connect": "No se puede conectar a Spindle. Comprueba que el servidor está en marcha y es accesible desde Home Assistant.",
+      "unknown": "Respuesta inesperada de Spindle.",
+      "missing_default": "Spindle no indica un usuario por defecto. Elige otro modo.",
+      "choose_accounts": "Selecciona al menos una cuenta disponible.",
+      "choose_ranges": "Selecciona al menos un rango."
     }
   }
 }
