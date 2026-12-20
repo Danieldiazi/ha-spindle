@@ -68,6 +68,8 @@ These additions shipped after the original phase scope. The [v0.6.0 CI run](http
 
 ## Known external dependencies
 
+- **Spindle cover art** depends on Spindle's own Navidrome connection
+  settings; without them ha-spindle simply shows no pictures.
 - **Spindle API** is not formally versioned. Behaviour relied upon is
   documented in `AGENTS.md` and must be rechecked against the Spindle revision
   in use.
