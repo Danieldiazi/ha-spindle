@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add the `spindle.get_stats` response action, limited to authorised users (#11).
+
 ## [0.3.0](https://github.com/Danieldiazi/ha-spindle/releases/tag/v0.3.0) · 2026-12-20
 
 Completes phase 2.

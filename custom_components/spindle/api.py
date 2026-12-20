@@ -235,3 +235,7 @@ class SpindleApiClient:
         """Return whether Spindle answers its unauthenticated health check."""
         data = await self._get("/health")
         return isinstance(data, dict) and data.get("status") == "ok"
+
+    async def raw(self, path: str, **params: str):
+        """Return a read endpoint's JSON unchanged (used by the get_stats action)."""
+        return await self._get(path, **params)

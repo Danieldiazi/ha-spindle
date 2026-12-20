@@ -68,6 +68,14 @@
         "year": "Últimos 365 días",
         "all": "Desde siempre"
       }
+    },
+    "stat_type": {
+      "options": {
+        "totals": "Totales",
+        "tops": "Artistas, canciones y álbumes más escuchados",
+        "sessions": "Sesiones",
+        "heatmap": "Mapa de calor"
+      }
     }
   },
   "entity": {
@@ -206,6 +214,47 @@
       "missing_default": "Spindle no indica un usuario por defecto. Elige otro modo.",
       "choose_accounts": "Selecciona al menos una cuenta disponible.",
       "choose_ranges": "Selecciona al menos un rango."
+    }
+  },
+  "services": {
+    "get_stats": {
+      "name": "Obtener estadísticas",
+      "description": "Devuelve las estadísticas de Spindle de un usuario autorizado como respuesta, para scripts y plantillas.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Servidor de Spindle",
+          "description": "La entrada de Spindle que se consulta."
+        },
+        "user": {
+          "name": "Usuario",
+          "description": "Usuario de Spindle. Tiene que estar elegido en las opciones de la integración."
+        },
+        "range": {
+          "name": "Rango",
+          "description": "Rango de tiempo; «año» son los últimos 365 días."
+        },
+        "type": {
+          "name": "Tipo",
+          "description": "Qué devolver. Las horas del mapa de calor van en la hora local de Home Assistant."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "entry_not_found": {
+      "message": "No se encuentra la entrada de Spindle."
+    },
+    "entry_not_loaded": {
+      "message": "La entrada de Spindle no está cargada. Comprueba que el servidor es accesible."
+    },
+    "user_not_authorised": {
+      "message": "El usuario {user} no está elegido en esta entrada de Spindle. Añádelo en las opciones de la integración."
+    },
+    "auth_failed": {
+      "message": "Spindle ha rechazado el token de lectura. Actualízalo cuando Home Assistant lo pida."
+    },
+    "request_failed": {
+      "message": "Spindle no ha podido responder. Inténtalo más tarde."
     }
   }
 }

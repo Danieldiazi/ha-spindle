@@ -97,6 +97,20 @@ actions:
 
 Hay además un dispositivo «Spindle» (el servidor) con dos entidades de diagnóstico: «Estado del servidor» (`ok` o `unreachable`, según el `/health` de Spindle) y «Última actualización correcta». La descarga de diagnósticos de la integración no incluye el token, la URL, los nombres de usuario ni ningún dato de escucha: solo ajustes, recuentos y errores.
 
+#### Acción `spindle.get_stats`
+
+Devuelve como respuesta el JSON de Spindle de un usuario autorizado, para usarlo en scripts y plantillas. Parámetros: `config_entry_id`, `user`, `range` (`7d` por defecto) y `type` (`totals`, `tops`, `sessions` o `heatmap`). Solo admite usuarios elegidos en las opciones; el mapa de calor va en la hora local de Home Assistant.
+
+```yaml
+action: spindle.get_stats
+data:
+  config_entry_id: <ID de la entrada>
+  user: alice
+  range: 30d
+  type: totals
+response_variable: stats
+```
+
 Compara los valores con los de Spindle para el mismo usuario y rango. Reproduce una canción y espera al siguiente sondeo (cada cinco minutos por defecto). Una cuenta sin escuchas tendrá ambos sensores de última escucha sin valor. Si desaparece una cuenta, sus entidades pasarán a no disponibles.
 
 ### Pruebas
@@ -197,6 +211,20 @@ actions:
 #### Diagnostics
 
 A "Spindle" device (the server) has two diagnostic entities: "Server status" (`ok` or `unreachable`, from Spindle's `/health`) and "Last successful update". The integration's diagnostics download contains no token, URL, usernames or listening data: only settings, counts and errors.
+
+#### `spindle.get_stats` action
+
+Returns Spindle's JSON for an authorised user as a response, for scripts and templates. Fields: `config_entry_id`, `user`, `range` (default `7d`) and `type` (`totals`, `tops`, `sessions` or `heatmap`). Only users selected in the options are accepted; heatmap hours are in Home Assistant's local time.
+
+```yaml
+action: spindle.get_stats
+data:
+  config_entry_id: <entry ID>
+  user: alice
+  range: 30d
+  type: totals
+response_variable: stats
+```
 
 Compare values against Spindle for the same user and period. Play a track and wait for the next poll (five minutes by default). Both last-listen sensors are unknown for accounts without any plays. When an account disappears, its entities become unavailable.
 

@@ -1,0 +1,7 @@
+{
+  "services": {
+    "get_stats": {
+      "service": "mdi:chart-box-outline"
+    }
+  }
+}
