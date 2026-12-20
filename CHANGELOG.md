@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+## [0.2.0](https://github.com/Danieldiazi/ha-spindle/releases/tag/v0.2.0) · 2026-12-20
+
+- Add an options flow: polling interval (minimum 1 minute), user selection, ranges (`7d`, `30d`, `90d`, last 365 days, all time) and the listening-now threshold. Deselected users and removed ranges have their devices and entities deleted (#1).
 - Add a record icon for Home Assistant and HACS.
 - Run pytest, hassfest and HACS validation on pushes and pull requests. Publish new versions after successful checks on the main branch.
 

@@ -15,15 +15,26 @@
 3. Introduce `http://<HOST-SPINDLE>:3590` sustituyendo el marcador por el host accesible desde HA. Deja vacío el token para acceso anónimo. Si el servidor ya exige autenticación, introduce el token de lectura durante el alta. La edición posterior del token llegará en la fase 2. Si el servidor rechaza las credenciales, las entidades dejan de estar disponibles.
 4. Elige el usuario por defecto, varias cuentas concretas o todos los usuarios actuales y futuros. El primer modo guarda la cuenta autorizada durante el alta. El modo «Todos» incorpora cuentas nuevas en el siguiente sondeo. HA registra en su historial qué escucha cada usuario elegido y cuándo.
 
+### Opciones
+
+En **Ajustes → Dispositivos y servicios → Spindle → Configurar** puedes cambiar:
+
+- **Selección de usuarios:** solo el usuario por defecto, usuarios concretos o todos los actuales y futuros. Solo se consulta a los usuarios elegidos. Si quitas un usuario, se borran su dispositivo, sus entidades y su historial en Home Assistant. Si mantienes el modo «solo el usuario por defecto», se conserva la cuenta autorizada aunque Spindle cambie su usuario por defecto.
+- **Rangos:** últimos 7, 30 o 90 días, últimos 365 días (año móvil, no natural) y desde siempre. Cada rango crea sus sensores; los de «desde siempre» usan `total_increasing`. Si quitas un rango, se borran sus entidades.
+- **Intervalo de sondeo:** 5 minutos por defecto, mínimo 1.
+- **Umbral de «Escuchando ahora»:** 10 minutos por defecto; lo usará el sensor «Escuchando ahora» de la fase 2.
+
+Al guardar, la integración se recarga sola.
+
 ### Sensores y comprobación
 
-Cada usuario tiene **10 sensores activos y 2 desactivados**. Para cada rango (`7d` y `30d`) se muestran reproducciones, tiempo escuchado, artistas distintos y álbumes distintos. «Canciones distintas» es un sensor adicional por rango que puedes habilitar en la página del dispositivo. «Última canción» muestra artista y título con los atributos `track_id`, `title`, `artist`, `album` y `played_at`. «Última escucha» es una marca de tiempo UTC que Home Assistant presenta en la hora local.
+Cada usuario tiene **10 sensores activos y 2 desactivados**. Para cada rango activado (por defecto `7d` y `30d`) se muestran reproducciones, tiempo escuchado, artistas distintos y álbumes distintos. «Canciones distintas» es un sensor adicional por rango que puedes habilitar en la página del dispositivo. «Última canción» muestra artista y título con los atributos `track_id`, `title`, `artist`, `album` y `played_at`. «Última escucha» es una marca de tiempo UTC que Home Assistant presenta en la hora local.
 
 La duración se recibe en segundos y se muestra por defecto en horas con un decimal. Los totales móviles usan `measurement` para conservar mínimos, máximos y medias del valor de la ventana. Una media semanal de 42 significa que el contador de siete días marcó 42 de media durante el intervalo del gráfico. Para saber cuántas escuchas hubo un día concreto se necesitan datos diarios.
 
 **Idioma y estadísticas.** Los sensores de recuento usan unidades traducidas según el idioma general configurado en Home Assistant. Cambiar solo el idioma de tu perfil no modifica esas unidades. Si cambias el idioma general, una unidad como `reproducciones` puede pasar a `plays` y Home Assistant puede avisar de un cambio de unidad en las estadísticas a largo plazo. Revisa el sensor en **Herramientas para desarrolladores → Estadísticas**. Si únicamente ha cambiado el texto de la unidad, los valores numéricos representan el mismo recuento.
 
-Compara los valores con los de Spindle para el mismo usuario y rango. Reproduce una canción y espera al siguiente sondeo (cada cinco minutos). Una cuenta sin escuchas tendrá ambos sensores de última escucha sin valor. Si desaparece una cuenta, sus entidades pasarán a no disponibles.
+Compara los valores con los de Spindle para el mismo usuario y rango. Reproduce una canción y espera al siguiente sondeo (cada cinco minutos por defecto). Una cuenta sin escuchas tendrá ambos sensores de última escucha sin valor. Si desaparece una cuenta, sus entidades pasarán a no disponibles.
 
 ### Pruebas
 
@@ -42,15 +53,26 @@ En Linux con una versión de Python compatible con el Home Assistant que quieras
 3. Enter `http://<HOST-SPINDLE>:3590` with a hostname reachable from HA. Leave the token blank for anonymous access. If the server already requires authentication, enter the read token during setup. Updating the token after setup is planned for phase 2. Rejected credentials make entities unavailable.
 4. Choose the default user, specific accounts, or all current and future users. The first mode remembers the account authorized at setup. All-users mode adds new accounts on the next poll. HA records what each selected user listens to and when.
 
+### Options
+
+Under **Settings → Devices & services → Spindle → Configure** you can change:
+
+- **User selection:** default user only, specific users, or all current and future users. Only the chosen users are queried. Removing a user deletes its device, entities and history in Home Assistant. Keeping "default user only" keeps the account authorised earlier even if Spindle's default user changes.
+- **Ranges:** last 7, 30 or 90 days, last 365 days (rolling, not the calendar year) and all time. Each range creates its own sensors; all-time sensors use `total_increasing`. Removing a range deletes its entities.
+- **Polling interval:** 5 minutes by default, minimum 1.
+- **Listening-now threshold:** 10 minutes by default; used by the phase 2 "Listening now" sensor.
+
+Saving reloads the integration.
+
 ### Sensors and verification
 
-Each user has **10 enabled and 2 disabled sensors**. Each period (`7d` and `30d`) shows plays, listening time, distinct artists and distinct albums. An additional distinct-tracks sensor per period can be enabled on the device page. Last track shows the artist and title and exposes `track_id`, `title`, `artist`, `album` and `played_at`. Last listen is a UTC timestamp displayed in local time by Home Assistant.
+Each user has **10 enabled and 2 disabled sensors**. Each enabled period (`7d` and `30d` by default) shows plays, listening time, distinct artists and distinct albums. An additional distinct-tracks sensor per period can be enabled on the device page. Last track shows the artist and title and exposes `track_id`, `title`, `artist`, `album` and `played_at`. Last listen is a UTC timestamp displayed in local time by Home Assistant.
 
 Duration arrives in seconds and displays in hours with one decimal place by default. Rolling totals use `measurement` to retain the minimum, maximum and mean of the window value. A mean of 42 for the seven-day plays sensor means the seven-day counter averaged 42 during the chart interval. Counting plays on a specific day requires daily data.
 
 **Language and statistics.** Count sensors use units translated into the configured Home Assistant system language. Changing only your profile language leaves those units unchanged. If you change the system language, a unit such as `plays` may become `reproducciones` and Home Assistant may report a unit change for long-term statistics. Review the sensor under **Developer tools → Statistics**. When only the unit label has changed, the numbers still represent the same count.
 
-Compare values against Spindle for the same user and period. Play a track and wait for the next five-minute poll. Both last-listen sensors are unknown for accounts without any plays. When an account disappears, its entities become unavailable.
+Compare values against Spindle for the same user and period. Play a track and wait for the next poll (five minutes by default). Both last-listen sensors are unknown for accounts without any plays. When an account disappears, its entities become unavailable.
 
 ### Tests
 

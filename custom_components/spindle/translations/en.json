@@ -41,6 +41,15 @@
         "selected": "Selected users",
         "all": "All current and future users"
       }
+    },
+    "range": {
+      "options": {
+        "7d": "Last 7 days",
+        "30d": "Last 30 days",
+        "90d": "Last 90 days",
+        "year": "Last 365 days",
+        "all": "All time"
+      }
     }
   },
   "entity": {
@@ -69,7 +78,61 @@
       },
       "last_played_at": {
         "name": "Last listen"
+      },
+      "plays_all": {
+        "name": "Plays (all time)",
+        "unit_of_measurement": "plays"
+      },
+      "seconds_all": {
+        "name": "Listening time (all time)"
+      },
+      "artists_all": {
+        "name": "Distinct artists (all time)",
+        "unit_of_measurement": "artists"
+      },
+      "albums_all": {
+        "name": "Distinct albums (all time)",
+        "unit_of_measurement": "albums"
+      },
+      "tracks_all": {
+        "name": "Distinct tracks (all time)",
+        "unit_of_measurement": "tracks"
       }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Spindle options",
+        "description": "Home Assistant will store what each selected user listens to and when in its history. Removing a user or a range deletes its entities.",
+        "data": {
+          "mode": "User selection",
+          "ranges": "Ranges",
+          "interval": "Polling interval",
+          "listening_threshold": "Listening-now threshold"
+        },
+        "data_description": {
+          "mode": "Only the users chosen here are ever queried. New users are added automatically only with «All current and future users».",
+          "ranges": "Each range creates its own sensors. «Last 365 days» is a rolling year, not the calendar year.",
+          "interval": "How often Spindle is queried. Minimum 1 minute.",
+          "listening_threshold": "A user counts as listening now if the last play is more recent than this. Used by the upcoming «Listening now» sensor."
+        }
+      },
+      "accounts": {
+        "title": "Choose accounts",
+        "description": "Users you remove here lose their device, entities and history in Home Assistant.",
+        "data": {
+          "accounts": "Accounts"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "The server rejected the read token. Check SPINDLE_READ_TOKEN.",
+      "cannot_connect": "Cannot connect to Spindle. Check that the server is running and reachable from Home Assistant.",
+      "unknown": "Unexpected response from Spindle.",
+      "missing_default": "Spindle reports no default user. Choose another mode.",
+      "choose_accounts": "Choose at least one available account.",
+      "choose_ranges": "Choose at least one range."
     }
   }
 }

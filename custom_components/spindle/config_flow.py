@@ -3,11 +3,29 @@ import voluptuous as vol
 from yarl import URL
 
 from homeassistant import config_entries
+from homeassistant.core import callback
 from homeassistant.helpers import selector
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .api import SpindleApiClient, SpindleApiError, SpindleAuthError, SpindleConnectionError
-from .const import DOMAIN
+from .const import (
+    ALL_RANGES,
+    CONF_ACCOUNTS,
+    CONF_INTERVAL,
+    CONF_MODE,
+    CONF_RANGES,
+    CONF_THRESHOLD,
+    DOMAIN,
+    MAX_INTERVAL,
+    MAX_THRESHOLD,
+    MIN_INTERVAL,
+    MIN_THRESHOLD,
+    MODE_ALL,
+    MODE_DEFAULT,
+    MODE_SELECTED,
+    MODES,
+)
+from .settings import entry_settings
 
 
 def normalize_url(value: str) -> str:
@@ -20,6 +38,11 @@ def normalize_url(value: str) -> str:
 
 class SpindleFlow(config_entries.ConfigFlow, domain=DOMAIN):
     VERSION = 1
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(config_entry: config_entries.ConfigEntry) -> "SpindleOptionsFlow":
+        return SpindleOptionsFlow()
 
     async def async_step_user(self, user_input=None):
         errors = {}
@@ -80,5 +103,102 @@ class SpindleFlow(config_entries.ConfigFlow, domain=DOMAIN):
         defaults = [self.users.default] if self.users.default else []
         schema = vol.Schema({vol.Required("accounts", default=defaults): selector.SelectSelector(
             selector.SelectSelectorConfig(options=list(self.users.names), multiple=True)
+        )})
+        return self.async_show_form(step_id="accounts", data_schema=schema, errors=errors)
+
+
+def _number(minimum: int, maximum: int) -> selector.NumberSelector:
+    return selector.NumberSelector(selector.NumberSelectorConfig(
+        min=minimum, max=maximum, step=1, mode=selector.NumberSelectorMode.BOX,
+        unit_of_measurement="min",
+    ))
+
+
+class SpindleOptionsFlow(config_entries.OptionsFlowWithReload):
+    """Change polling, ranges and which listeners are authorised."""
+
+    def __init__(self) -> None:
+        self._pending: dict = {}
+        self._users = None
+
+    async def _fetch_users(self, errors: dict) -> bool:
+        api = SpindleApiClient(self.config_entry.data["url"], self.config_entry.data.get("token", ""),
+                               async_get_clientsession(self.hass))
+        try:
+            self._users = await api.users()
+        except SpindleAuthError:
+            errors["base"] = "invalid_auth"
+        except SpindleConnectionError:
+            errors["base"] = "cannot_connect"
+        except SpindleApiError:
+            errors["base"] = "unknown"
+        else:
+            return True
+        return False
+
+    def _save(self, mode: str, accounts=()):
+        options = {**self._pending, CONF_MODE: mode}
+        if mode != MODE_ALL:
+            options[CONF_ACCOUNTS] = list(accounts)
+        return self.async_create_entry(data=options)
+
+    async def async_step_init(self, user_input=None):
+        current = entry_settings(self.config_entry)
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            ranges = [r for r in ALL_RANGES if r in user_input[CONF_RANGES]]
+            if not ranges:
+                errors[CONF_RANGES] = "choose_ranges"
+            else:
+                self._pending = {
+                    CONF_RANGES: ranges,
+                    CONF_INTERVAL: int(user_input[CONF_INTERVAL]),
+                    CONF_THRESHOLD: int(user_input[CONF_THRESHOLD]),
+                }
+                mode = user_input[CONF_MODE]
+                if mode == MODE_ALL:
+                    return self._save(mode)
+                if mode == MODE_DEFAULT and current.mode == MODE_DEFAULT:
+                    # Keep the account the administrator authorised at setup.
+                    return self._save(mode, current.accounts)
+                if await self._fetch_users(errors):
+                    if mode == MODE_SELECTED:
+                        return await self.async_step_accounts()
+                    if self._users.default:
+                        return self._save(mode, [self._users.default])
+                    errors[CONF_MODE] = "missing_default"
+            defaults = user_input
+        else:
+            defaults = {
+                CONF_MODE: current.mode,
+                CONF_RANGES: list(current.ranges),
+                CONF_INTERVAL: current.interval,
+                CONF_THRESHOLD: current.threshold,
+            }
+        schema = vol.Schema({
+            vol.Required(CONF_MODE, default=defaults[CONF_MODE]): selector.SelectSelector(
+                selector.SelectSelectorConfig(options=list(MODES), translation_key="mode")
+            ),
+            vol.Required(CONF_RANGES, default=defaults[CONF_RANGES]): selector.SelectSelector(
+                selector.SelectSelectorConfig(options=list(ALL_RANGES), multiple=True, translation_key="range")
+            ),
+            vol.Required(CONF_INTERVAL, default=defaults[CONF_INTERVAL]): _number(MIN_INTERVAL, MAX_INTERVAL),
+            vol.Required(CONF_THRESHOLD, default=defaults[CONF_THRESHOLD]): _number(MIN_THRESHOLD, MAX_THRESHOLD),
+        })
+        return self.async_show_form(step_id="init", data_schema=schema, errors=errors)
+
+    async def async_step_accounts(self, user_input=None):
+        errors: dict[str, str] = {}
+        names = list(self._users.names)
+        if user_input is not None:
+            chosen = user_input[CONF_ACCOUNTS]
+            if chosen and set(chosen).issubset(names):
+                return self._save(MODE_SELECTED, chosen)
+            errors[CONF_ACCOUNTS] = "choose_accounts"
+        current = [n for n in entry_settings(self.config_entry).accounts if n in names]
+        if not current and self._users.default:
+            current = [self._users.default]
+        schema = vol.Schema({vol.Required(CONF_ACCOUNTS, default=current): selector.SelectSelector(
+            selector.SelectSelectorConfig(options=names, multiple=True)
         )})
         return self.async_show_form(step_id="accounts", data_schema=schema, errors=errors)

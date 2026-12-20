@@ -9,7 +9,8 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .api import Play, SpindleApiClient, SpindleApiError, SpindleAuthError, Totals
-from .const import DOMAIN, INTERVAL_MINUTES, RANGES
+from .const import DOMAIN
+from .settings import entry_settings
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -23,10 +24,10 @@ class Snapshot:
 
 class SpindleCoordinator(DataUpdateCoordinator[dict[str, Snapshot]]):
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry, api: SpindleApiClient):
+        self.settings = entry_settings(entry)
         super().__init__(hass, _LOGGER, name=DOMAIN, config_entry=entry,
-                         update_interval=timedelta(minutes=INTERVAL_MINUTES))
+                         update_interval=timedelta(minutes=self.settings.interval))
         self.api = api
-        self.settings = entry.data
         self._slots = asyncio.Semaphore(4)
 
     async def _request(self, method, *args):
@@ -39,20 +40,19 @@ class SpindleCoordinator(DataUpdateCoordinator[dict[str, Snapshot]]):
                 return err
 
     async def _user(self, name: str) -> Snapshot:
+        ranges = self.settings.ranges
         recent, *totals = await asyncio.gather(
             self._request(self.api.last_play, name),
-            *(self._request(self.api.totals, name, period) for period in RANGES),
+            *(self._request(self.api.totals, name, period) for period in ranges),
         )
-        return Snapshot({key: value for key, value in zip(RANGES, totals) if isinstance(value, Totals)},
+        return Snapshot({key: value for key, value in zip(ranges, totals) if isinstance(value, Totals)},
                         recent if isinstance(recent, Play) else None, not isinstance(recent, SpindleApiError))
 
     async def _async_update_data(self) -> dict[str, Snapshot]:
         users = await self._request(self.api.users)
         if isinstance(users, SpindleApiError):
             raise UpdateFailed("Cannot fetch the Spindle user list") from users
-        active = users.names
-        if self.settings["mode"] != "all":
-            active = tuple(n for n in active if n in self.settings["accounts"])
+        active = tuple(name for name in users.names if self.settings.authorises(name))
         snapshots = await asyncio.gather(*(self._user(name) for name in active))
         if active and not any(s.recent_ok or s.totals for s in snapshots):
             raise UpdateFailed("All Spindle data requests failed")
