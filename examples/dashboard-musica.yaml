@@ -1,5 +1,6 @@
 # Dashboard "Música" for one Spindle user (phase 4).
-# Requires: Mushroom is NOT needed; apexcharts-card (HACS) for the two bar charts.
+# Requirements: Home Assistant 2026.2+, ha-spindle 0.3.0+ and apexcharts-card (HACS / Marketplace, tested with v3.2.0)
+# for the two bar charts. Everything else uses native cards; Mushroom is not needed.
 # Entity IDs follow Home Assistant's language when the entities were created (Spanish here).
 # Replace "alice" with your Spindle username, e.g. with search and replace.
 # Paste it in a new dashboard: Settings → Dashboards → Add → New dashboard → ⋮ → Raw configuration editor.
