@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Add an example dashboard built with native cards and apexcharts-card (phase 4, #16).
+- Document requirements (Home Assistant 2026.2+, apexcharts-card for the example dashboard) and declare the minimum Home Assistant version in `hacs.json`.
 
 ## [0.4.1](https://github.com/Danieldiazi/ha-spindle/releases/tag/v0.4.1) · 2026-12-20
 

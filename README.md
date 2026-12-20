@@ -4,6 +4,13 @@
 
 ## Español
 
+### Requisitos
+
+| Para | Necesitas |
+|---|---|
+| La integración | Home Assistant **2026.2 o superior** (probada con 2026.2 y 2026.12; el icono propio se ve desde 2026.3). Un servidor [Spindle](https://github.com/xmorose/spindle) accesible desde Home Assistant y, si su web tiene contraseña, un `SPINDLE_READ_TOKEN`. No necesita ninguna tarjeta ni dependencia adicional. |
+| El dashboard de ejemplo | ha-spindle **0.3.0 o superior** y la tarjeta [apexcharts-card](https://github.com/RomRider/apexcharts-card) (HACS / Marketplace, probada con la v3.2.0) para los dos gráficos de barras. El resto son tarjetas nativas; **no hace falta Mushroom**. |
+
 ### Instalación y configuración
 
 **Con HACS (recomendado).** En HACS, abre el menú de tres puntos → **Repositorios personalizados**. Añade `https://github.com/Danieldiazi/ha-spindle` con el tipo **Integración**, busca **Spindle** y descarga la versión publicada. Continúa en el paso 2.
@@ -130,7 +137,7 @@ Compara los valores con los de Spindle para el mismo usuario y rango. Reproduce 
 
 ### Dashboard de ejemplo
 
-[`examples/dashboard-musica.yaml`](examples/dashboard-musica.yaml) es un dashboard completo para un usuario hecho solo con tarjetas nativas y [apexcharts-card](https://github.com/RomRider/apexcharts-card): última escucha y «Escuchando ahora», resúmenes de 7 y 30 días, top 5 de artistas, canciones y álbumes, escuchas por hora y por día de la semana, y evolución con estadísticas a largo plazo. Sustituye `alice` por tu usuario y pégalo en el editor de configuración en bruto de un dashboard nuevo. Los entity_id del ejemplo están en español; si tu Home Assistant creó las entidades en otro idioma, ajústalos.
+[`examples/dashboard-musica.yaml`](examples/dashboard-musica.yaml) es un dashboard completo para un usuario (ver [Requisitos](#requisitos)) hecho con tarjetas nativas y [apexcharts-card](https://github.com/RomRider/apexcharts-card): última escucha y «Escuchando ahora», resúmenes de 7 y 30 días, top 5 de artistas, canciones y álbumes, escuchas por hora y por día de la semana, y evolución con estadísticas a largo plazo. Sustituye `alice` por tu usuario y pégalo en el editor de configuración en bruto de un dashboard nuevo. Los entity_id del ejemplo están en español; si tu Home Assistant creó las entidades en otro idioma, ajústalos.
 
 ### Problemas frecuentes
 
@@ -146,6 +153,13 @@ Compara los valores con los de Spindle para el mismo usuario y rango. Reproduce 
 En Linux con una versión de Python compatible con el Home Assistant que quieras probar, crea un entorno virtual, instala `pytest-homeassistant-custom-component` y ejecuta `python -m pytest` en la raíz del proyecto. Las pruebas utilizan datos ficticios.
 
 ## English
+
+### Requirements
+
+| For | You need |
+|---|---|
+| The integration | Home Assistant **2026.2 or later** (tested with 2026.2 and 2026.12; the bundled icon shows from 2026.3). A [Spindle](https://github.com/xmorose/spindle) server reachable from Home Assistant and, if its web UI has a password, a `SPINDLE_READ_TOKEN`. No extra cards or dependencies. |
+| The example dashboard | ha-spindle **0.3.0 or later** and the [apexcharts-card](https://github.com/RomRider/apexcharts-card) card (HACS / Marketplace, tested with v3.2.0) for the two bar charts. Everything else is native; **Mushroom is not needed**. |
 
 ### Installation and configuration
 
@@ -273,7 +287,7 @@ Compare values against Spindle for the same user and period. Play a track and wa
 
 ### Example dashboard
 
-[`examples/dashboard-musica.yaml`](examples/dashboard-musica.yaml) is a complete dashboard for one user built only with native cards and [apexcharts-card](https://github.com/RomRider/apexcharts-card): last play and "Listening now", 7- and 30-day summaries, top 5 artists, tracks and albums, plays per hour and per weekday, and long-term trends. Replace `alice` with your username and paste it into the raw configuration editor of a new dashboard. The example's entity IDs are Spanish; adjust them if Home Assistant created the entities in another language.
+[`examples/dashboard-musica.yaml`](examples/dashboard-musica.yaml) is a complete dashboard for one user (see [Requirements](#requirements)) built with native cards and [apexcharts-card](https://github.com/RomRider/apexcharts-card): last play and "Listening now", 7- and 30-day summaries, top 5 artists, tracks and albums, plays per hour and per weekday, and long-term trends. Replace `alice` with your username and paste it into the raw configuration editor of a new dashboard. The example's entity IDs are Spanish; adjust them if Home Assistant created the entities in another language.
 
 ### Troubleshooting
 
