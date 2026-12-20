@@ -53,9 +53,17 @@ and issues; this file gives the overview.
 
 - #17 was closed as not planned. Revisit only if a concrete dashboard gap is identified and the maintainer approves it.
 
-## Current release and optional next step
+## Later additions in v0.6.0
 
-- [v0.6.0](https://github.com/Danieldiazi/ha-spindle/releases/tag/v0.6.0) adds today's plays and listening time, a listening streak, a sessions calendar and a day-by-hour listening breakdown. The [release CI](https://github.com/Danieldiazi/ha-spindle/actions/runs/50653145551) passed HACS validation, hassfest, tests and lint. The release checks do not replace a smoke test of the new entities in a real Home Assistant installation.
+- **Today's plays and listening time** measure activity since local midnight.
+- **Listening streak** counts consecutive local days with at least one play.
+- **Listening sessions calendar** shows each listener's sessions as read-only calendar events.
+- **Weekly listening matrix** (`weekday_hourly_plays`) exposes 7 days × 24 hours, Monday first. The data is available for a heatmap; the custom card remains outside the plan (#17).
+
+These additions shipped after the original phase scope. The [v0.6.0 CI run](https://github.com/Danieldiazi/ha-spindle/actions/runs/50653145551) passed. This roadmap records Home Assistant validation for phases 1 and 2; validation of these four additions in the maintainer's installation is not recorded here. [Release notes](https://github.com/Danieldiazi/ha-spindle/releases/tag/v0.6.0)
+
+## HACS distribution
+
 - The integration can already be installed using a HACS custom repository. [Inclusion in the default HACS catalog](https://www.hacs.xyz/docs/publish/include/) is optional and requires a separate upstream PR.
 
 ## Known external dependencies
