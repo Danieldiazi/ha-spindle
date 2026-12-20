@@ -59,6 +59,22 @@ class TopItem:
     """Spindle cover identifier, kept for the phase 3 cover proxy; never sent to the frontend."""
 
 
+@dataclass(frozen=True)
+class Heatmap:
+    """Plays per local hour and weekday, built from Spindle's sparse heatmap."""
+
+    hourly: tuple[int, ...]
+    """24 values, index 0 = 00:00 local time."""
+    weekday: tuple[int, ...]
+    """7 values, Monday first."""
+
+    @property
+    def peak_hour(self) -> int | None:
+        """Hour with most plays; the earliest wins a tie. None without plays."""
+        best = max(self.hourly)
+        return self.hourly.index(best) if best > 0 else None
+
+
 TOP_KINDS = ("artists", "tracks", "albums")
 TOP_LIMIT = 5
 
@@ -155,3 +171,28 @@ class SpindleApiClient:
                 items.append(TopItem(field(row, "name", str), field(row, "artist", str),
                                      field(row, "plays", int), seconds, cover))
         return items
+
+    async def heatmap(self, user: str, period: str, tz_offset: int) -> Heatmap:
+        """Return plays per hour and weekday in local time.
+
+        Spindle groups plays by ``played_at + tz`` (seconds), so passing the
+        current UTC offset of Home Assistant's time zone yields local hours.
+        A range spanning a daylight-saving change uses this single offset.
+        Spindle's ``weekday`` is 0 = Sunday; the result is Monday first.
+        """
+        rows = await self._get("heatmap", user=user, range=period, tz=str(int(tz_offset)))
+        if not isinstance(rows, list):
+            raise SpindleApiError("Invalid heatmap response")
+        hourly = [0] * 24
+        weekday = [0] * 7
+        for row in rows:
+            if not isinstance(row, dict):
+                continue
+            day, hour, plays = row.get("weekday"), row.get("hour"), row.get("plays")
+            if not all(type(v) is int for v in (day, hour, plays)) or not (0 <= day <= 6 and 0 <= hour <= 23) \
+                    or plays < 0:
+                _LOGGER.debug("Skipping an invalid heatmap cell")
+                continue
+            hourly[hour] += plays
+            weekday[(day + 6) % 7] += plays
+        return Heatmap(tuple(hourly), tuple(weekday))

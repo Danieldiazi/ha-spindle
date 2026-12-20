@@ -39,7 +39,7 @@ ALBUMS = [
 ]
 
 
-@pytest.mark.real_tops
+@pytest.mark.real_api
 async def test_parsing_and_request_parameters():
     client = SpindleApiClient(URL, "", AsyncMock())
     with patch.object(client, "_get", side_effect=[ARTISTS, TRACKS, ALBUMS, [None, {"name": 3}], {}]) as get:

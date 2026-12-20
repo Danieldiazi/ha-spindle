@@ -32,7 +32,7 @@ Al guardar, la integración se recarga sola.
 
 ### Sensores y comprobación
 
-Con los rangos por defecto, cada usuario tiene **16 sensores activos y 2 desactivados**. Para cada rango activado (por defecto `7d` y `30d`) se muestran reproducciones, tiempo escuchado, artistas distintos, álbumes distintos y el artista, la canción y el álbum más escuchados. «Canciones distintas» es un sensor adicional por rango que puedes habilitar en la página del dispositivo. «Última canción» muestra artista y título con los atributos `track_id`, `title`, `artist`, `album` y `played_at`. «Última escucha» es una marca de tiempo UTC que Home Assistant presenta en la hora local.
+Con los rangos por defecto, cada usuario tiene **18 sensores activos y 2 desactivados**. Para cada rango activado (por defecto `7d` y `30d`) se muestran reproducciones, tiempo escuchado, artistas distintos, álbumes distintos el artista, la canción y el álbum más escuchados, y la hora punta. «Canciones distintas» es un sensor adicional por rango que puedes habilitar en la página del dispositivo. «Última canción» muestra artista y título con los atributos `track_id`, `title`, `artist`, `album` y `played_at`. «Última escucha» es una marca de tiempo UTC que Home Assistant presenta en la hora local.
 
 La duración se recibe en segundos y se muestra por defecto en horas con un decimal. Los totales móviles usan `measurement` para conservar mínimos, máximos y medias del valor de la ventana. Una media semanal de 42 significa que el contador de siete días marcó 42 de media durante el intervalo del gráfico. Para saber cuántas escuchas hubo un día concreto se necesitan datos diarios.
 
@@ -50,6 +50,17 @@ Estos nombres son estables y pensados para tarjetas como ApexCharts o Mushroom:
 | `top_5` | Lista de hasta 5 objetos `{"name", "artist", "plays", "minutes", "image"}`, del más al menos escuchado. `artist` es `null` en el top de artistas. `image` es `null` hasta que lleguen las carátulas (fase 3). |
 
 El artista más escuchado cuenta cada artista por separado: una canción «A feat. B» suma para A y para B. `top_5` no se guarda en el historial para no llenar la base de datos. Si el rango no tiene escuchas, el sensor queda sin valor y `top_5` es una lista vacía.
+
+#### Hora punta
+
+«Hora punta» muestra la hora local con más escuchas del rango (por ejemplo `18:00`; en caso de empate, la más temprana). Atributos estables, que no se guardan en el historial:
+
+| Atributo | Contenido |
+|---|---|
+| `hourly_plays` | 24 enteros; el índice 0 son las 00:00 en la hora local de Home Assistant. Listo para un gráfico de barras de ApexCharts con `data_generator`. |
+| `weekday_plays` | 7 enteros, de lunes a domingo. |
+
+Spindle agrupa las escuchas con el desfase horario actual de Home Assistant. Si el rango incluye un cambio de hora (marzo u octubre), las escuchas anteriores al cambio quedan desplazadas una hora.
 
 Compara los valores con los de Spindle para el mismo usuario y rango. Reproduce una canción y espera al siguiente sondeo (cada cinco minutos por defecto). Una cuenta sin escuchas tendrá ambos sensores de última escucha sin valor. Si desaparece una cuenta, sus entidades pasarán a no disponibles.
 
@@ -87,7 +98,7 @@ Saving reloads the integration.
 
 ### Sensors and verification
 
-With the default ranges each user has **16 enabled and 2 disabled sensors**. Each enabled period (`7d` and `30d` by default) shows plays, listening time, distinct artists, distinct albums and the top artist, track and album. An additional distinct-tracks sensor per period can be enabled on the device page. Last track shows the artist and title and exposes `track_id`, `title`, `artist`, `album` and `played_at`. Last listen is a UTC timestamp displayed in local time by Home Assistant.
+With the default ranges each user has **18 enabled and 2 disabled sensors**. Each enabled period (`7d` and `30d` by default) shows plays, listening time, distinct artists, distinct albums the top artist, track and album, and the peak hour. An additional distinct-tracks sensor per period can be enabled on the device page. Last track shows the artist and title and exposes `track_id`, `title`, `artist`, `album` and `played_at`. Last listen is a UTC timestamp displayed in local time by Home Assistant.
 
 Duration arrives in seconds and displays in hours with one decimal place by default. Rolling totals use `measurement` to retain the minimum, maximum and mean of the window value. A mean of 42 for the seven-day plays sensor means the seven-day counter averaged 42 during the chart interval. Counting plays on a specific day requires daily data.
 
@@ -105,6 +116,17 @@ These names are stable and meant for cards such as ApexCharts or Mushroom:
 | `top_5` | List of up to 5 objects `{"name", "artist", "plays", "minutes", "image"}`, most played first. `artist` is `null` for the artist top. `image` is `null` until cover art lands (phase 3). |
 
 The top artist counts each artist individually: a track by "A feat. B" counts for both A and B. `top_5` is not recorded in history to keep the database small. A range without plays leaves the sensor unknown with an empty `top_5`.
+
+#### Peak hour
+
+"Peak hour" shows the local hour with most plays in the range (for example `18:00`; ties go to the earliest hour). Stable attributes, not recorded in history:
+
+| Attribute | Content |
+|---|---|
+| `hourly_plays` | 24 integers; index 0 is 00:00 in Home Assistant's local time. Ready for an ApexCharts bar chart with `data_generator`. |
+| `weekday_plays` | 7 integers, Monday to Sunday. |
+
+Spindle groups plays using Home Assistant's current UTC offset. If the range spans a daylight-saving change (March or October), plays before the change are shifted by one hour.
 
 Compare values against Spindle for the same user and period. Play a track and wait for the next poll (five minutes by default). Both last-listen sensors are unknown for accounts without any plays. When an account disappears, its entities become unavailable.
 

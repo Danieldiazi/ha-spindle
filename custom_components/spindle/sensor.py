@@ -27,6 +27,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SpindleEntry, async_add_
                         for key in ("plays", "seconds", "artists", "albums", "tracks")]
             entities += [SpindleTopSensor(entry, name, kind, period) for period in coordinator.settings.ranges
                          for kind in TOP_KINDS]
+            entities += [SpindlePeakHourSensor(entry, name, period) for period in coordinator.settings.ranges]
             entities.append(SpindleSensor(entry, name, "last_track"))
             entities.append(SpindleSensor(entry, name, "last_played_at"))
             async_add_entities(entities)
@@ -157,3 +158,45 @@ class SpindleTopSensor(CoordinatorEntity, SensorEntity):
             for item in items[:5]
         ]
         return attributes
+
+
+class SpindlePeakHourSensor(CoordinatorEntity, SensorEntity):
+    """Local hour with most plays in a range, with hourly and weekday distributions."""
+
+    _attr_has_entity_name = True
+    _attr_should_poll = False
+    _unrecorded_attributes = frozenset({"hourly_plays", "weekday_plays"})
+
+    def __init__(self, entry: SpindleEntry, user: str, period: str):
+        super().__init__(entry.runtime_data)
+        self.user = user
+        self.period = period
+        identity = f"{entry.entry_id}:{user}"
+        self._attr_unique_id = f"{identity}:{period}:peak_hour"
+        self._attr_translation_key = "peak_hour_all" if period == "all" else "peak_hour"
+        if period != "all":
+            self._attr_translation_placeholders = {"period": RANGE_LABELS[period]}
+        self._attr_device_info = DeviceInfo(identifiers={(DOMAIN, identity)}, name=f"Spindle – {user}",
+                                            manufacturer="Spindle", configuration_url=entry.data["url"])
+
+    def _heatmap(self):
+        snapshot = self.coordinator.data.get(self.user)
+        return snapshot.heatmaps.get(self.period) if snapshot else None
+
+    @property
+    def available(self) -> bool:
+        return super().available and self._heatmap() is not None
+
+    @property
+    def native_value(self) -> str | None:
+        heatmap = self._heatmap()
+        if heatmap is None or heatmap.peak_hour is None:
+            return None
+        return f"{heatmap.peak_hour:02d}:00"
+
+    @property
+    def extra_state_attributes(self) -> dict | None:
+        heatmap = self._heatmap()
+        if heatmap is None:
+            return None
+        return {"hourly_plays": list(heatmap.hourly), "weekday_plays": list(heatmap.weekday)}

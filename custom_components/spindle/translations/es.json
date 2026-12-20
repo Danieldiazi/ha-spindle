@@ -133,6 +133,12 @@
       },
       "top_album_all": {
         "name": "Álbum más escuchado (total)"
+      },
+      "peak_hour": {
+        "name": "Hora punta ({period})"
+      },
+      "peak_hour_all": {
+        "name": "Hora punta (total)"
       }
     }
   },
