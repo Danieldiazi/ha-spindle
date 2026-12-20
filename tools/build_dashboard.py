@@ -8,7 +8,7 @@ import yaml
 
 def md_top(entity, title, with_artist):
     head = (
-        "| # | "
+        "| | # | "
         + (
             "Canción | Artista"
             if with_artist == "track"
@@ -18,9 +18,9 @@ def md_top(entity, title, with_artist):
         )
         + " | Rep. | Min |"
     )
-    sep = "|---|---|" + ("---|" if with_artist else "") + "---:|---:|"
+    sep = "|---|---|---|" + ("---|" if with_artist else "") + "---:|---:|"
     row = (
-        "| {{ loop.index }} | {{ i.name }} | "
+        '| {% if i.image %}<img src="{{ i.image }}" width="36">{% endif %} | {{ loop.index }} | {{ i.name }} | '
         + ("{{ i.artist }} | " if with_artist else "")
         + "{{ i.plays }} | {{ i.minutes }} |"
     )
@@ -125,6 +125,7 @@ def view(u, title):
                             "type": "tile",
                             "entity": s(f"artista_mas_escuchado_{r}"),
                             "name": "Artista top",
+                            "show_entity_picture": True,
                             "icon": "mdi:account-music",
                             "grid_options": {"columns": 6},
                         }
@@ -179,7 +180,16 @@ def view(u, title):
                         "name": "Última canción",
                         "icon": "mdi:music",
                         "vertical": False,
+                        "show_entity_picture": True,
                         "grid_options": {"columns": "full"},
+                    },
+                    {
+                        "type": "markdown",
+                        "text_only": True,
+                        "content": "{%- set pic = state_attr('"
+                        + s("ultima_cancion")
+                        + "', 'entity_picture') -%}\n"
+                        + '{%- if pic %}<center><img src="{{ pic }}" width="200"></center>{% endif %}',
                     },
                     {
                         "type": "tile",
