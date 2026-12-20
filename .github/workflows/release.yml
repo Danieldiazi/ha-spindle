@@ -21,6 +21,8 @@ jobs:
       version: ${{ steps.package.outputs.version }}
     steps:
       - uses: actions/checkout@v4
+      - name: Validate integration with hassfest
+        uses: home-assistant/actions/hassfest@master
       - uses: actions/setup-python@v5
         with:
           python-version: '3.14'

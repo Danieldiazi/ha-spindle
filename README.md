@@ -21,6 +21,8 @@ Cada usuario tiene **10 sensores activos y 2 desactivados**. Para cada rango (`7
 
 La duración se recibe en segundos y se muestra por defecto en horas con un decimal. Los totales móviles usan `measurement` para conservar mínimos, máximos y medias del valor de la ventana. Una media semanal de 42 significa que el contador de siete días marcó 42 de media durante el intervalo del gráfico. Para saber cuántas escuchas hubo un día concreto se necesitan datos diarios.
 
+**Idioma y estadísticas.** Los sensores de recuento usan unidades traducidas según el idioma general configurado en Home Assistant. Cambiar solo el idioma de tu perfil no modifica esas unidades. Si cambias el idioma general, una unidad como `reproducciones` puede pasar a `plays` y Home Assistant puede avisar de un cambio de unidad en las estadísticas a largo plazo. Revisa el sensor en **Herramientas para desarrolladores → Estadísticas**. Si únicamente ha cambiado el texto de la unidad, los valores numéricos representan el mismo recuento.
+
 Compara los valores con los de Spindle para el mismo usuario y rango. Reproduce una canción y espera al siguiente sondeo (cada cinco minutos). Una cuenta sin escuchas tendrá ambos sensores de última escucha sin valor. Si desaparece una cuenta, sus entidades pasarán a no disponibles.
 
 ### Pruebas
@@ -45,6 +47,8 @@ En Linux con una versión de Python compatible con el Home Assistant que quieras
 Each user has **10 enabled and 2 disabled sensors**. Each period (`7d` and `30d`) shows plays, listening time, distinct artists and distinct albums. An additional distinct-tracks sensor per period can be enabled on the device page. Last track shows the artist and title and exposes `track_id`, `title`, `artist`, `album` and `played_at`. Last listen is a UTC timestamp displayed in local time by Home Assistant.
 
 Duration arrives in seconds and displays in hours with one decimal place by default. Rolling totals use `measurement` to retain the minimum, maximum and mean of the window value. A mean of 42 for the seven-day plays sensor means the seven-day counter averaged 42 during the chart interval. Counting plays on a specific day requires daily data.
+
+**Language and statistics.** Count sensors use units translated into the configured Home Assistant system language. Changing only your profile language leaves those units unchanged. If you change the system language, a unit such as `plays` may become `reproducciones` and Home Assistant may report a unit change for long-term statistics. Review the sensor under **Developer tools → Statistics**. When only the unit label has changed, the numbers still represent the same count.
 
 Compare values against Spindle for the same user and period. Play a track and wait for the next five-minute poll. Both last-listen sensors are unknown for accounts without any plays. When an account disappears, its entities become unavailable.
 
