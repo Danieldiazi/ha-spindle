@@ -4,54 +4,31 @@ from datetime import datetime, timedelta
 
 from homeassistant.components.binary_sensor import BinarySensorEntity
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
-from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.event import async_track_point_in_utc_time
-from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.util import dt as dt_util
 
 from . import SpindleEntry
-from .const import DOMAIN
+from .entity import SpindleUserEntity, async_add_user_entities
 
 PARALLEL_UPDATES = 0
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: SpindleEntry, async_add_entities: AddEntitiesCallback) -> None:
-    coordinator = entry.runtime_data
-    known: set[str] = set()
-
-    @callback
-    def add_new_users() -> None:
-        new = set(coordinator.data).difference(known)
-        async_add_entities(SpindleListeningNow(entry, name) for name in sorted(new))
-        known.update(new)
-
-    entry.async_on_unload(coordinator.async_add_listener(add_new_users))
-    add_new_users()
+    async_add_user_entities(entry, async_add_entities, lambda name: [SpindleListeningNow(entry, name)])
 
 
-class SpindleListeningNow(CoordinatorEntity, BinarySensorEntity):
+class SpindleListeningNow(SpindleUserEntity, BinarySensorEntity):
     """On while the last play is more recent than the configured threshold.
 
     A timer turns it off exactly when the threshold expires instead of waiting
     for the next poll.
     """
 
-    _attr_has_entity_name = True
-    _attr_should_poll = False
     _attr_translation_key = "listening_now"
 
     def __init__(self, entry: SpindleEntry, user: str):
-        super().__init__(entry.runtime_data)
-        self.user = user
-        identity = f"{entry.entry_id}:{user}"
-        self._attr_unique_id = f"{identity}:current:listening_now"
-        self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, identity)},
-            name=f"Spindle – {user}",
-            manufacturer="Spindle",
-            configuration_url=entry.data["url"],
-        )
+        super().__init__(entry, user, "current", "listening_now")
         self._threshold = timedelta(minutes=entry.runtime_data.settings.threshold)
         self._unsub_timer: CALLBACK_TYPE | None = None
 

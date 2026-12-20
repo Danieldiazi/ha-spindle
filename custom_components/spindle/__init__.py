@@ -18,7 +18,7 @@ from .services import async_setup_services
 from .settings import Settings, entry_settings
 
 SpindleEntry = ConfigEntry[SpindleCoordinator]
-PLATFORMS = [Platform.BINARY_SENSOR, Platform.EVENT, Platform.SENSOR]
+PLATFORMS = [Platform.BINARY_SENSOR, Platform.CALENDAR, Platform.EVENT, Platform.SENSOR]
 
 _LOGGER = logging.getLogger(__name__)
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)

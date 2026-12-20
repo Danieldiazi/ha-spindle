@@ -42,6 +42,10 @@ async def test_heatmap_parsing():
     # Monday first: Sunday (0) moves to the end, Friday (5) to index 4.
     assert heatmap.weekday == (0, 6, 0, 0, 11, 4, 3)
     assert heatmap.peak_hour == 18
+    # Day × hour grid, Monday first: Friday 18:00 has 11 plays, Sunday 10:00 is the last row.
+    assert len(heatmap.grid) == 7 and all(len(row) == 24 for row in heatmap.grid)
+    assert heatmap.grid[4][18] == 11 and heatmap.grid[6][10] == 3
+    assert sum(map(sum, heatmap.grid)) == 24
 
 
 def test_peak_hour_ties_and_empty():
@@ -49,7 +53,7 @@ def test_peak_hour_ties_and_empty():
     hourly[21] = hourly[7] = 5
     assert Heatmap(tuple(hourly), (0,) * 7).peak_hour == 7
     assert Heatmap((0,) * 24, (0,) * 7).peak_hour is None
-    assert {"hourly_plays", "weekday_plays"} <= SpindlePeakHourSensor._unrecorded_attributes
+    assert {"hourly_plays", "weekday_plays", "weekday_hourly_plays"} <= SpindlePeakHourSensor._unrecorded_attributes
 
 
 async def test_peak_hour_sensor_uses_local_offset(hass: HomeAssistant):
@@ -62,7 +66,9 @@ async def test_peak_hour_sensor_uses_local_offset(hass: HomeAssistant):
         if period == "30d":
             raise SpindleConnectionError
         if period == "7d":
-            return Heatmap(tuple(hourly), (0, 6, 0, 0, 11, 4, 3))
+            grid = [[0] * 24 for _ in range(7)]
+            grid[4][18] = 11
+            return Heatmap(tuple(hourly), (0, 6, 0, 0, 11, 4, 3), tuple(map(tuple, grid)))
 
     entry = MockConfigEntry(domain="spindle", data={"url": URL, "token": "", "mode": "all"})
     entry.add_to_hass(hass)
@@ -93,4 +99,5 @@ async def test_peak_hour_sensor_uses_local_offset(hass: HomeAssistant):
     assert "state_class" not in peak.attributes
     assert peak.attributes["hourly_plays"] == hourly
     assert peak.attributes["weekday_plays"] == [0, 6, 0, 0, 11, 4, 3]
+    assert peak.attributes["weekday_hourly_plays"][4][18] == 11
     assert state("30d:peak_hour").state == "unavailable"

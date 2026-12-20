@@ -12,13 +12,48 @@ from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
-from .api import TOP_KINDS, Heatmap, Play, Session, SpindleApiClient, SpindleApiError, SpindleAuthError, TopItem, Totals
+from .api import (
+    TOP_KINDS,
+    Day,
+    Heatmap,
+    Play,
+    Session,
+    SpindleApiClient,
+    SpindleApiError,
+    SpindleAuthError,
+    TopItem,
+    Totals,
+)
 from .const import DOMAIN
 from .events import EVENT_NEW_PLAY, NewPlayTracker
 from .repairs import async_update_new_user_issues
 from .settings import entry_settings
 
 _LOGGER = logging.getLogger(__name__)
+
+
+@dataclass(frozen=True)
+class Daily:
+    plays_today: int
+    seconds_today: float | None
+    streak: int
+    """Consecutive local days with plays, ending today (or yesterday while today has none yet)."""
+    listened_today: bool
+
+
+def daily_stats(days: list[Day], today: int) -> Daily:
+    active = {d.day for d in days if d.plays > 0}
+    current = next((d for d in days if d.day == today), None)
+    last = today if today in active else today - 1
+    streak = 0
+    while last - streak in active:
+        streak += 1
+    return Daily(
+        current.plays if current else 0,
+        current.seconds if current else 0.0,
+        streak,
+        today in active,
+    )
 
 
 @dataclass(frozen=True)
@@ -34,6 +69,8 @@ class Snapshot:
     sessions: list[Session] | None = None
     # Plays that appeared since the previous poll, oldest first (empty on first sight).
     new_plays: list[Play] = field(default_factory=list)
+    # Today's plays and the listening streak; None if the request failed.
+    daily: Daily | None = None
 
 
 class SpindleCoordinator(DataUpdateCoordinator[dict[str, Snapshot]]):
@@ -57,17 +94,20 @@ class SpindleCoordinator(DataUpdateCoordinator[dict[str, Snapshot]]):
                 return await method(*args)
             except SpindleAuthError as err:
                 # Never include the token: the message is shown in the UI and logs.
-                raise ConfigEntryAuthFailed("Spindle rejected the configured read token") from err
+                raise ConfigEntryAuthFailed(translation_domain=DOMAIN, translation_key="auth_failed") from err
             except SpindleApiError as err:
                 return err
 
     async def _user(self, name: str) -> Snapshot:
         ranges = self.settings.ranges
         pairs = [(period, kind) for period in ranges for kind in TOP_KINDS]
-        offset = int(dt_util.now().utcoffset().total_seconds())
-        recent, sessions, *rest = await asyncio.gather(
+        now = dt_util.now()
+        offset = int(now.utcoffset().total_seconds())
+        today = (int(now.timestamp()) + offset) // 86400
+        recent, sessions, days, *rest = await asyncio.gather(
             self._request(self.api.recent, name),
             self._request(self.api.sessions, name, "7d"),
+            self._request(self.api.daily, name, offset),
             *(self._request(self.api.totals, name, period) for period in ranges),
             *(self._request(self.api.heatmap, name, period, offset) for period in ranges),
             *(self._request(self.api.tops, name, period, kind) for period, kind in pairs),
@@ -91,6 +131,7 @@ class SpindleCoordinator(DataUpdateCoordinator[dict[str, Snapshot]]):
             heatmaps,
             sessions if isinstance(sessions, list) else None,
             new,
+            daily_stats(days, today) if isinstance(days, list) else None,
         )
 
     async def _async_update_data(self) -> dict[str, Snapshot]:
@@ -98,12 +139,12 @@ class SpindleCoordinator(DataUpdateCoordinator[dict[str, Snapshot]]):
         self.server_ok = health is True
         users = await self._request(self.api.users)
         if isinstance(users, SpindleApiError):
-            raise UpdateFailed("Cannot fetch the Spindle user list") from users
+            raise UpdateFailed(translation_domain=DOMAIN, translation_key="users_failed") from users
         async_update_new_user_issues(self.hass, self.config_entry, users.names)
         active = tuple(name for name in users.names if self.settings.authorises(name))
         snapshots = await asyncio.gather(*(self._user(name) for name in active))
         if active and not any(s.recent_ok or s.totals for s in snapshots):
-            raise UpdateFailed("All Spindle data requests failed")
+            raise UpdateFailed(translation_domain=DOMAIN, translation_key="update_failed")
         self.last_success = dt_util.utcnow()
         self.cover_ids = frozenset(_cover_ids(snapshots))
         for name, snapshot in zip(active, snapshots, strict=True):

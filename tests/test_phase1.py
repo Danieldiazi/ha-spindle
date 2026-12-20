@@ -115,5 +115,6 @@ async def test_rejected_token_requests_reauth(hass):
     api = AsyncMock(spec=SpindleApiClient)
     api.users.side_effect = SpindleAuthError
     coordinator = SpindleCoordinator(hass, entry, api)
-    with pytest.raises(ConfigEntryAuthFailed, match="read token"):
+    with pytest.raises(ConfigEntryAuthFailed) as err:
         await coordinator._async_update_data()
+    assert err.value.translation_key == "auth_failed"

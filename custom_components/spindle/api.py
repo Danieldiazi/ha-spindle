@@ -74,6 +74,8 @@ class Heatmap:
     """24 values, index 0 = 00:00 local time."""
     weekday: tuple[int, ...]
     """7 values, Monday first."""
+    grid: tuple[tuple[int, ...], ...] = ()
+    """7 rows (Monday first) of 24 hourly values; empty when not built from cells."""
 
     @property
     def peak_hour(self) -> int | None:
@@ -86,7 +88,24 @@ class Heatmap:
 class Session:
     started_at: datetime | None
     ended_at: datetime | None
+    """Start of the last play in the session (Spindle does not add its duration)."""
     track_count: int | None
+    seconds: float | None
+    artists: tuple[str, ...] = ()
+    """Artists of the session, most played first."""
+    tracks: tuple[str, ...] = ()
+    """"Artist – Title" of each distinct track, in play order."""
+    last_duration: float | None = None
+    """Duration of the last track, to estimate when the session ended."""
+
+
+@dataclass(frozen=True)
+class Day:
+    """Plays of one local calendar day."""
+
+    day: int
+    """Days since the epoch in local time (Spindle's ``(played_at + tz) // 86400``)."""
+    plays: int
     seconds: float | None
 
 
@@ -241,6 +260,7 @@ class SpindleApiClient:
             raise SpindleApiError("Invalid heatmap response")
         hourly = [0] * 24
         weekday = [0] * 7
+        grid = [[0] * 24 for _ in range(7)]
         for row in rows:
             if not isinstance(row, dict):
                 continue
@@ -254,11 +274,22 @@ class SpindleApiClient:
                 continue
             hourly[hour] += plays
             weekday[(day + 6) % 7] += plays
-        return Heatmap(tuple(hourly), tuple(weekday))
+            grid[(day + 6) % 7][hour] += plays
+        return Heatmap(tuple(hourly), tuple(weekday), tuple(tuple(row) for row in grid))
 
-    async def sessions(self, user: str, period: str = "7d") -> list[Session]:
-        """Return listening sessions, most recent first (track lists are not kept)."""
-        rows = await self._get("sessions", user=user, range=period, limit=str(SESSION_LIMIT))
+    async def sessions(
+        self, user: str, period: str = "7d", start: datetime | None = None, end: datetime | None = None
+    ) -> list[Session]:
+        """Return listening sessions, most recent first.
+
+        With ``start`` and ``end`` the explicit window replaces ``period``.
+        """
+        window = (
+            {"from": str(int(start.timestamp())), "to": str(int(end.timestamp()))}
+            if start and end
+            else {"range": period}
+        )
+        rows = await self._get("sessions", user=user, limit=str(SESSION_LIMIT), **window)
         if not isinstance(rows, list):
             raise SpindleApiError("Invalid sessions response")
         sessions = []
@@ -266,15 +297,40 @@ class SpindleApiClient:
             if not isinstance(row, dict):
                 continue
             seconds = field(row, "seconds", float)
+            tracks = (
+                [t for t in row.get("tracks") or () if isinstance(t, dict)]
+                if isinstance(row.get("tracks"), list)
+                else []
+            )
             sessions.append(
                 Session(
                     timestamp(row, "startedAt"),
                     timestamp(row, "endedAt"),
                     field(row, "trackCount", int),
                     round(seconds, 3) if seconds is not None else None,
+                    _session_artists(tracks),
+                    tuple(_track_label(t) for t in tracks if _track_label(t)),
+                    field(tracks[-1], "duration", float) if tracks else None,
                 )
             )
         return sessions
+
+    async def daily(self, user: str, tz_offset: int) -> list[Day]:
+        """Return plays per local day over the last year, oldest first (days without plays are absent)."""
+        rows = await self._get("timeseries", user=user, range="year", bucket="day", tz=str(int(tz_offset)))
+        if not isinstance(rows, list):
+            raise SpindleApiError("Invalid timeseries response")
+        days = []
+        for row in rows:
+            if not isinstance(row, dict):
+                continue
+            day, plays = row.get("bucket"), row.get("plays")
+            if type(day) is not int or type(plays) is not int or plays < 0:
+                _LOGGER.debug("Skipping an invalid timeseries bucket")
+                continue
+            seconds = field(row, "seconds", float)
+            days.append(Day(day, plays, round(seconds, 3) if seconds is not None else None))
+        return sorted(days, key=lambda d: d.day)
 
     async def health(self) -> bool:
         """Return whether Spindle answers its unauthenticated health check."""
@@ -307,3 +363,19 @@ class SpindleApiClient:
                 return await response.read(), content_type
         except (aiohttp.ClientError, TimeoutError) as err:
             raise SpindleConnectionError from err
+
+
+def _track_label(track: dict) -> str | None:
+    title, artist = field(track, "title", str), field(track, "artist", str)
+    if not title:
+        return None
+    return f"{artist} – {title}" if artist else title
+
+
+def _session_artists(tracks: list[dict]) -> tuple[str, ...]:
+    counts: dict[str, int] = {}
+    for track in tracks:
+        if artist := field(track, "artist", str):
+            plays = field(track, "plays", int) or 1
+            counts[artist] = counts.get(artist, 0) + plays
+    return tuple(sorted(counts, key=lambda a: -counts[a]))
