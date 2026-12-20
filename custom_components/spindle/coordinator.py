@@ -4,6 +4,7 @@ import asyncio
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 import logging
+import secrets
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
@@ -44,6 +45,9 @@ class SpindleCoordinator(DataUpdateCoordinator[dict[str, Snapshot]]):
         self.api = api
         self._slots = asyncio.Semaphore(4)
         self.tracker = NewPlayTracker(hass, entry.entry_id)
+        # Short-lived key for the cover proxy URLs; never the Spindle read token.
+        self.cover_token = secrets.token_urlsafe(32)
+        self.cover_ids: frozenset[str] = frozenset()
         self.server_ok: bool | None = None
         self.last_success: datetime | None = None
 
@@ -101,10 +105,17 @@ class SpindleCoordinator(DataUpdateCoordinator[dict[str, Snapshot]]):
         if active and not any(s.recent_ok or s.totals for s in snapshots):
             raise UpdateFailed("All Spindle data requests failed")
         self.last_success = dt_util.utcnow()
+        self.cover_ids = frozenset(_cover_ids(snapshots))
         for name, snapshot in zip(active, snapshots, strict=True):
             for play in snapshot.new_plays:
                 self.hass.bus.async_fire(EVENT_NEW_PLAY, play_event_data(name, play))
         return dict(zip(active, snapshots, strict=True))
+
+    def cover_url(self, cover_id: str | None) -> str | None:
+        """Home Assistant URL serving a cover through the authenticated proxy."""
+        if not cover_id or cover_id not in self.cover_ids:
+            return None
+        return f"/api/spindle/cover/{self.config_entry.entry_id}/{cover_id}?token={self.cover_token}"
 
 
 def play_event_data(user: str, play: Play) -> dict:
@@ -116,3 +127,14 @@ def play_event_data(user: str, play: Play) -> dict:
         "album": play.album,
         "played_at": play.played_at.isoformat() if play.played_at else None,
     }
+
+
+def _cover_ids(snapshots):
+    for snapshot in snapshots:
+        if snapshot.last and snapshot.last.cover_id:
+            yield snapshot.last.cover_id
+        for kinds in snapshot.tops.values():
+            for items in kinds.values():
+                for item in items:
+                    if item.cover_id:
+                        yield item.cover_id

@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 import logging
 import math
+import re
 from typing import Any
 
 import aiohttp
@@ -45,6 +46,12 @@ class Play:
     artist: str | None
     album: str | None
     played_at: datetime | None
+    cover_id: str | None = None
+    """Spindle cover identifier (the track ID when Navidrome has art for it)."""
+
+
+COVER_ID = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
+COVER_SIZE = 300
 
 
 @dataclass(frozen=True)
@@ -174,6 +181,7 @@ class SpindleApiClient:
                 field(row, "artist", str),
                 field(row, "album", str),
                 timestamp(row, "playedAt"),
+                field(row, "id", str) if row.get("hasCoverArt") is True else None,
             )
             for row in rows[:limit]
             if isinstance(row, dict)
@@ -276,3 +284,26 @@ class SpindleApiClient:
     async def raw(self, path: str, **params: str):
         """Return a read endpoint's JSON unchanged (used by the get_stats action)."""
         return await self._get(path, **params)
+
+    async def cover(self, cover_id: str, size: int = COVER_SIZE) -> tuple[bytes, str] | None:
+        """Return (image bytes, content type) for a validated cover ID, or None if Spindle has none."""
+        if not COVER_ID.fullmatch(cover_id):
+            raise ValueError("Invalid cover ID")
+        try:
+            async with self._session.get(
+                f"{self.base_url}/api/cover/{cover_id}",
+                params={"size": str(size)},
+                headers=self._headers,
+                timeout=aiohttp.ClientTimeout(total=10),
+                allow_redirects=False,
+            ) as response:
+                if response.status in (401, 403):
+                    raise SpindleAuthError
+                if response.status == 404:
+                    return None
+                content_type = response.headers.get("Content-Type", "")
+                if response.status != 200 or not content_type.startswith("image/"):
+                    raise SpindleApiError(f"HTTP {response.status}")
+                return await response.read(), content_type
+        except (aiohttp.ClientError, TimeoutError) as err:
+            raise SpindleConnectionError from err

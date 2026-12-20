@@ -5,10 +5,13 @@
     "@Danieldiazi"
   ],
   "config_flow": true,
+  "dependencies": [
+    "http"
+  ],
   "documentation": "https://github.com/Danieldiazi/ha-spindle",
   "integration_type": "hub",
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com/Danieldiazi/ha-spindle/issues",
   "requirements": [],
-  "version": "0.4.1"
+  "version": "0.5.0"
 }

@@ -114,6 +114,14 @@ class SpindleSensor(CoordinatorEntity, SensorEntity):
             "played_at": play.played_at.isoformat() if play.played_at else None,
         }
 
+    @property
+    def entity_picture(self) -> str | None:
+        if self.key != "last_track":
+            return None
+        snapshot = self.coordinator.data.get(self.user)
+        play = snapshot.last if snapshot else None
+        return self.coordinator.cover_url(play.cover_id) if play else None
+
 
 TOP_KEYS = {"artists": "top_artist", "tracks": "top_track", "albums": "top_album"}
 
@@ -181,11 +189,16 @@ class SpindleTopSensor(CoordinatorEntity, SensorEntity):
                 "artist": item.artist,
                 "plays": item.plays,
                 "minutes": _minutes(item.seconds),
-                "image": None,
+                "image": self.coordinator.cover_url(item.cover_id),
             }
             for item in items[:5]
         ]
         return attributes
+
+    @property
+    def entity_picture(self) -> str | None:
+        items = self._items()
+        return self.coordinator.cover_url(items[0].cover_id) if items else None
 
 
 class SpindlePeakHourSensor(CoordinatorEntity, SensorEntity):

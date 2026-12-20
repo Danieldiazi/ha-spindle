@@ -12,6 +12,7 @@ from homeassistant.helpers.storage import Store
 from .api import SpindleApiClient
 from .const import DOMAIN
 from .coordinator import SpindleCoordinator
+from .cover import SpindleCoverView
 from .events import STORAGE_VERSION
 from .services import async_setup_services
 from .settings import Settings, entry_settings
@@ -25,6 +26,7 @@ CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     async_setup_services(hass)
+    hass.http.register_view(SpindleCoverView(hass))
     return True
 
 
