@@ -149,6 +149,18 @@
       "listening_now": {
         "name": "Escuchando ahora"
       }
+    },
+    "event": {
+      "new_play": {
+        "name": "Nueva escucha",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "new_play": "Nueva escucha"
+            }
+          }
+        }
+      }
     }
   },
   "options": {

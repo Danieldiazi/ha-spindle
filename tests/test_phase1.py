@@ -47,6 +47,7 @@ async def test_setup_errors(hass, exc, error):
     assert result["errors"] == {"base": error}
 
 
+@pytest.mark.real_api
 async def test_totals_and_recent():
     client = SpindleApiClient(URL, "", AsyncMock())
     with patch.object(client, "_get", side_effect=[

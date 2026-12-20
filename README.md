@@ -32,7 +32,7 @@ Al guardar, la integración se recarga sola.
 
 ### Sensores y comprobación
 
-Con los rangos por defecto, cada usuario tiene **19 sensores activos y 2 desactivados**. Para cada rango activado (por defecto `7d` y `30d`) se muestran reproducciones, tiempo escuchado, artistas distintos, álbumes distintos el artista, la canción y el álbum más escuchados, y la hora punta. «Canciones distintas» es un sensor adicional por rango que puedes habilitar en la página del dispositivo. «Última canción» muestra artista y título con los atributos `track_id`, `title`, `artist`, `album` y `played_at`. «Última escucha» es una marca de tiempo UTC que Home Assistant presenta en la hora local.
+Con los rangos por defecto, cada usuario tiene **19 sensores activos y 2 desactivados**, además del sensor binario «Escuchando ahora» y la entidad de evento «Nueva escucha». Para cada rango activado (por defecto `7d` y `30d`) se muestran reproducciones, tiempo escuchado, artistas distintos, álbumes distintos el artista, la canción y el álbum más escuchados, y la hora punta. «Canciones distintas» es un sensor adicional por rango que puedes habilitar en la página del dispositivo. «Última canción» muestra artista y título con los atributos `track_id`, `title`, `artist`, `album` y `played_at`. «Última escucha» es una marca de tiempo UTC que Home Assistant presenta en la hora local.
 
 La duración se recibe en segundos y se muestra por defecto en horas con un decimal. Los totales móviles usan `measurement` para conservar mínimos, máximos y medias del valor de la ventana. Una media semanal de 42 significa que el contador de siete días marcó 42 de media durante el intervalo del gráfico. Para saber cuántas escuchas hubo un día concreto se necesitan datos diarios.
 
@@ -70,6 +70,29 @@ Número de sesiones de escucha de los últimos 7 días, tal como las calcula Spi
 
 Sensor binario por usuario. Está activado mientras la última escucha sea más reciente que el umbral de las opciones (10 minutos por defecto) y se apaga justo al cumplirse el umbral, sin esperar al siguiente sondeo. Navidrome envía el scrobble cuando ya has escuchado parte de la canción, así que puede tardar en encenderse hasta un intervalo de sondeo.
 
+#### Nuevas escuchas: evento `spindle_new_play`
+
+Cada escucha nueva que aparece en Spindle desde el sondeo anterior lanza el evento `spindle_new_play` en el bus de Home Assistant y activa la entidad de evento «Nueva escucha» del usuario. Datos del evento: `user`, `track_id`, `title`, `artist`, `album` y `played_at` (ISO 8601, UTC). Una canción repetida cuenta como escucha nueva cada vez.
+
+- En el primer arranque no se lanzan eventos del historial.
+- La última escucha vista se guarda por usuario, así que reiniciar Home Assistant o recargar la integración no repite eventos.
+- Solo hay eventos de los usuarios elegidos.
+- Se revisan las últimas 100 escuchas en cada sondeo; si entre dos sondeos hubiera más, se perderían las más antiguas y quedaría un aviso en el log.
+
+Ejemplo de automatización:
+
+```yaml
+triggers:
+  - trigger: event
+    event_type: spindle_new_play
+    event_data:
+      user: alice
+actions:
+  - action: notify.notify
+    data:
+      message: "{{ trigger.event.data.artist }} – {{ trigger.event.data.title }}"
+```
+
 Compara los valores con los de Spindle para el mismo usuario y rango. Reproduce una canción y espera al siguiente sondeo (cada cinco minutos por defecto). Una cuenta sin escuchas tendrá ambos sensores de última escucha sin valor. Si desaparece una cuenta, sus entidades pasarán a no disponibles.
 
 ### Pruebas
@@ -106,7 +129,7 @@ Saving reloads the integration.
 
 ### Sensors and verification
 
-With the default ranges each user has **19 enabled and 2 disabled sensors**. Each enabled period (`7d` and `30d` by default) shows plays, listening time, distinct artists, distinct albums the top artist, track and album, and the peak hour. An additional distinct-tracks sensor per period can be enabled on the device page. Last track shows the artist and title and exposes `track_id`, `title`, `artist`, `album` and `played_at`. Last listen is a UTC timestamp displayed in local time by Home Assistant.
+With the default ranges each user has **19 enabled and 2 disabled sensors**, plus the "Listening now" binary sensor and the "New play" event entity. Each enabled period (`7d` and `30d` by default) shows plays, listening time, distinct artists, distinct albums the top artist, track and album, and the peak hour. An additional distinct-tracks sensor per period can be enabled on the device page. Last track shows the artist and title and exposes `track_id`, `title`, `artist`, `album` and `played_at`. Last listen is a UTC timestamp displayed in local time by Home Assistant.
 
 Duration arrives in seconds and displays in hours with one decimal place by default. Rolling totals use `measurement` to retain the minimum, maximum and mean of the window value. A mean of 42 for the seven-day plays sensor means the seven-day counter averaged 42 during the chart interval. Counting plays on a specific day requires daily data.
 
@@ -143,6 +166,29 @@ Number of listening sessions in the last 7 days, as computed by Spindle. Attribu
 #### Listening now
 
 Binary sensor per user. It is on while the last play is more recent than the threshold in the options (10 minutes by default) and turns off exactly when the threshold expires, without waiting for the next poll. Navidrome sends the scrobble after part of the track has played, so turning on can take up to one polling interval.
+
+#### New plays: `spindle_new_play` event
+
+Every play that appears in Spindle since the previous poll fires `spindle_new_play` on Home Assistant's event bus and triggers the user's "New play" event entity. Event data: `user`, `track_id`, `title`, `artist`, `album` and `played_at` (ISO 8601, UTC). A repeated track counts as a new play each time.
+
+- No events are fired for existing history on the first start.
+- The last play seen is stored per user, so restarting Home Assistant or reloading the integration does not repeat events.
+- Events are only fired for the selected users.
+- The last 100 plays are checked on every poll; if there were more between two polls, the oldest would be skipped and a warning logged.
+
+Example automation:
+
+```yaml
+triggers:
+  - trigger: event
+    event_type: spindle_new_play
+    event_data:
+      user: alice
+actions:
+  - action: notify.notify
+    data:
+      message: "{{ trigger.event.data.artist }} – {{ trigger.event.data.title }}"
+```
 
 Compare values against Spindle for the same user and period. Play a track and wait for the next poll (five minutes by default). Both last-listen sensors are unknown for accounts without any plays. When an account disappears, its entities become unavailable.
 

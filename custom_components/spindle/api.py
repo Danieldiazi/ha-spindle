@@ -84,6 +84,7 @@ class Session:
 
 
 SESSION_LIMIT = 200
+RECENT_LIMIT = 100
 
 
 def timestamp(row: dict, key: str) -> datetime | None:
@@ -149,20 +150,17 @@ class SpindleApiClient:
                       field(row, "distinctTracks", int))
 
     async def last_play(self, user: str) -> Play | None:
-        rows = await self._get("recent", user=user)
+        plays = await self.recent(user, 1)
+        return plays[0] if plays else None
+
+    async def recent(self, user: str, limit: int = RECENT_LIMIT) -> list[Play]:
+        """Return the latest plays, most recent first."""
+        rows = await self._get("recent", user=user, limit=str(limit))
         if not isinstance(rows, list) or (rows and not isinstance(rows[0], dict)):
             raise SpindleApiError("Invalid recent response")
-        if not rows:
-            return None
-        row = rows[0]
-        stamp = field(row, "playedAt", float)
-        try:
-            when = datetime.fromtimestamp(stamp, UTC) if stamp is not None else None
-        except (OSError, OverflowError, ValueError):
-            _LOGGER.debug("Invalid Spindle timestamp")
-            when = None
-        return Play(field(row, "id", str), field(row, "title", str), field(row, "artist", str),
-                    field(row, "album", str), when)
+        return [Play(field(row, "id", str), field(row, "title", str), field(row, "artist", str),
+                     field(row, "album", str), timestamp(row, "playedAt"))
+                for row in rows[:limit] if isinstance(row, dict)]
 
     async def tops(self, user: str, period: str, kind: str, limit: int = TOP_LIMIT) -> list[TopItem]:
         """Return the most played artists, tracks or albums, most played first."""
