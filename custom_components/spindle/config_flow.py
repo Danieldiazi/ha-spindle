@@ -2,6 +2,9 @@
 import voluptuous as vol
 from yarl import URL
 
+from collections.abc import Mapping
+from typing import Any
+
 from homeassistant import config_entries
 from homeassistant.core import callback
 from homeassistant.helpers import selector
@@ -69,6 +72,32 @@ class SpindleFlow(config_entries.ConfigFlow, domain=DOMAIN):
             vol.Optional("token"): selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)),
         })
         return self.async_show_form(step_id="user", data_schema=schema, errors=errors)
+
+    async def async_step_reauth(self, entry_data: Mapping[str, Any]):
+        """Start reauthentication when Spindle rejects the read token."""
+        return await self.async_step_reauth_confirm()
+
+    async def async_step_reauth_confirm(self, user_input=None):
+        entry = self._get_reauth_entry()
+        errors = {}
+        if user_input is not None:
+            token = user_input.get("token", "").strip()
+            api = SpindleApiClient(entry.data["url"], token, async_get_clientsession(self.hass))
+            try:
+                await api.users()
+            except SpindleAuthError:
+                errors["base"] = "invalid_auth"
+            except SpindleConnectionError:
+                errors["base"] = "cannot_connect"
+            except SpindleApiError:
+                errors["base"] = "unknown"
+            else:
+                return self.async_update_reload_and_abort(entry, data_updates={"token": token})
+        schema = vol.Schema({
+            vol.Optional("token"): selector.TextSelector(
+                selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)),
+        })
+        return self.async_show_form(step_id="reauth_confirm", data_schema=schema, errors=errors)
 
     def _finish(self, mode, accounts=()):
         self._async_abort_entries_match({"url": self.connection["url"]})

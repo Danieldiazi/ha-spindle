@@ -4,6 +4,7 @@ from unittest.mock import AsyncMock, patch
 import pytest
 from homeassistant import config_entries
 from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import UpdateFailed
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
@@ -87,11 +88,11 @@ async def test_poll_scope_and_failures(hass):
         await coordinator._async_update_data()
 
 
-async def test_rejected_token_marks_update_failed(hass):
+async def test_rejected_token_requests_reauth(hass):
     entry = MockConfigEntry(domain="spindle", data={"mode": "all"})
     entry.add_to_hass(hass)
     api = AsyncMock(spec=SpindleApiClient)
     api.users.side_effect = SpindleAuthError
     coordinator = SpindleCoordinator(hass, entry, api)
-    with pytest.raises(UpdateFailed, match="read token"):
+    with pytest.raises(ConfigEntryAuthFailed, match="read token"):
         await coordinator._async_update_data()

@@ -20,18 +20,26 @@
         "data": {
           "accounts": "Accounts"
         }
+      },
+      "reauth_confirm": {
+        "title": "Update the Spindle read token",
+        "description": "Spindle rejected the current read token. Enter the value of SPINDLE_READ_TOKEN from Spindle's docker-compose, or leave it empty if the server no longer requires authentication.",
+        "data": {
+          "token": "Read token"
+        }
       }
     },
     "error": {
       "invalid_url": "Enter an HTTP or HTTPS server URL.",
-      "invalid_auth": "The server rejected the credentials.",
-      "cannot_connect": "Cannot connect to Spindle.",
+      "invalid_auth": "The server rejected the read token. Check SPINDLE_READ_TOKEN in Spindle's docker-compose.",
+      "cannot_connect": "Cannot connect to Spindle. Check the URL and that the server is reachable from Home Assistant.",
       "unknown": "Unexpected response from Spindle.",
       "missing_default": "No default user available. Choose another mode.",
       "choose_accounts": "Choose at least one available account."
     },
     "abort": {
-      "already_configured": "This server is already configured."
+      "already_configured": "This server is already configured.",
+      "reauth_successful": "The read token was updated."
     }
   },
   "selector": {
