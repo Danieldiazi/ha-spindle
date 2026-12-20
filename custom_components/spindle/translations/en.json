@@ -143,6 +143,16 @@
       "sessions_7d": {
         "name": "Sessions (7d)",
         "unit_of_measurement": "sessions"
+      },
+      "server_status": {
+        "name": "Server status",
+        "state": {
+          "ok": "OK",
+          "unreachable": "Unreachable"
+        }
+      },
+      "last_update": {
+        "name": "Last successful update"
       }
     },
     "binary_sensor": {

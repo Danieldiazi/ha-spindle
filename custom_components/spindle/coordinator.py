@@ -1,7 +1,7 @@
 """Poll only the accounts authorized for this entry."""
 import asyncio
 from dataclasses import dataclass, field
-from datetime import timedelta
+from datetime import datetime, timedelta
 import logging
 
 from homeassistant.config_entries import ConfigEntry
@@ -41,6 +41,8 @@ class SpindleCoordinator(DataUpdateCoordinator[dict[str, Snapshot]]):
         self.api = api
         self._slots = asyncio.Semaphore(4)
         self.tracker = NewPlayTracker(hass, entry.entry_id)
+        self.server_ok: bool | None = None
+        self.last_success: datetime | None = None
 
     async def _request(self, method, *args):
         async with self._slots:
@@ -77,6 +79,8 @@ class SpindleCoordinator(DataUpdateCoordinator[dict[str, Snapshot]]):
                         tops, heatmaps, sessions if isinstance(sessions, list) else None, new)
 
     async def _async_update_data(self) -> dict[str, Snapshot]:
+        health = await self._request(self.api.health)
+        self.server_ok = health is True
         users = await self._request(self.api.users)
         if isinstance(users, SpindleApiError):
             raise UpdateFailed("Cannot fetch the Spindle user list") from users
@@ -84,6 +88,7 @@ class SpindleCoordinator(DataUpdateCoordinator[dict[str, Snapshot]]):
         snapshots = await asyncio.gather(*(self._user(name) for name in active))
         if active and not any(s.recent_ok or s.totals for s in snapshots):
             raise UpdateFailed("All Spindle data requests failed")
+        self.last_success = dt_util.utcnow()
         for name, snapshot in zip(active, snapshots):
             for play in snapshot.new_plays:
                 self.hass.bus.async_fire(EVENT_NEW_PLAY, play_event_data(name, play))

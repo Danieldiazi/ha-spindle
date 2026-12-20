@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Add diagnostics without the token, URL, usernames or listening data, and a server device with "Server status" and "Last successful update" diagnostic entities (#9).
 - Fire `spindle_new_play` for every new play and add a per-user "New play" event entity. Plays are deduplicated by track and time, no events are fired for existing history, and the last play seen survives restarts and reloads (#8).
 - Add a "Listening now" binary sensor per user that turns off exactly when the configured threshold expires (#7).
 - Add a sessions (7d) sensor with the average duration and the last session (#6).

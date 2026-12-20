@@ -116,9 +116,11 @@ class SpindleApiClient:
         self._session = session
 
     async def _get(self, path: str, **params: str) -> Any:
+        """GET a read endpoint; ``path`` is relative to /api unless it starts with a slash."""
+        url = f"{self.base_url}{path}" if path.startswith("/") else f"{self.base_url}/api/{path}"
         try:
             async with self._session.get(
-                f"{self.base_url}/api/{path}", params=params, headers=self._headers,
+                url, params=params, headers=self._headers,
                 timeout=aiohttp.ClientTimeout(total=10), allow_redirects=False,
             ) as response:
                 if response.status in (401, 403):
@@ -228,3 +230,8 @@ class SpindleApiClient:
             sessions.append(Session(timestamp(row, "startedAt"), timestamp(row, "endedAt"),
                                     field(row, "trackCount", int), round(seconds, 3) if seconds is not None else None))
         return sessions
+
+    async def health(self) -> bool:
+        """Return whether Spindle answers its unauthenticated health check."""
+        data = await self._get("/health")
+        return isinstance(data, dict) and data.get("status") == "ok"
