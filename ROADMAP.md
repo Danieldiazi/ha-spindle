@@ -14,7 +14,7 @@ and issues; this file gives the overview.
 | 2 | Phase 2 – Complete entities | Tops, peak hour, sessions, listening now, new-play events, options, reauth, reconfigure, diagnostics | ✅ Released (v0.2.0–v0.3.0), pending validation |
 | 3 | Phase 3 – Polish and HACS | Cover proxy, `get_stats` service, new-user repairs, CI hardening, documentation | 🟡 Released in v0.4.0 except cover art (#10, blocked) and screenshots (#14) |
 | 4 | Phase 4 – Dashboard | Lovelace dashboard with existing cards and a gap analysis | Planned |
-| 5 | Phase 5 – Custom card | `spindle-card`, only for gaps approved after phase 4 | Requires approval |
+| 5 | Phase 5 – Custom card | `spindle-card`, only for gaps approved after phase 4 | Not needed for now |
 
 ## Phase 1 – Functional skeleton ✅
 
@@ -52,13 +52,17 @@ and issues; this file gives the overview.
 ## Phase 5 – Custom card (approval required)
 
 - #17 TypeScript + Lit card limited to the gaps approved after phase 4.
+- **Decision (Dec 2026): not needed for now.** With cover art in 0.5.0 the
+  example dashboard covers every gap with existing cards except a day × hour
+  heatmap, which does not justify maintaining a frontend card. If it is wanted
+  later, the first step is a new integration attribute with the day × hour
+  matrix (documented in the attribute contract), then a card or existing chart.
 
 ## Known external dependencies
 
-- **Spindle cover art**: on the reference installation `/api/cover/*` currently
-  returns `404 {"error":"no cover"}` for every ID, which points to Spindle's
-  Navidrome connection settings. Cover features in phase 3 are blocked until
-  covers work upstream.
+- **Spindle cover art**: `/api/cover/*` needs Spindle's `NAVIDROME_URL`,
+  `NAVIDROME_USER` and `NAVIDROME_PASSWORD`; otherwise it returns
+  `404 {"error":"no cover"}` and ha-spindle simply shows no pictures.
 - **Spindle API** is not formally versioned. Behaviour relied upon is
   documented in `AGENTS.md` and must be rechecked against the Spindle revision
   in use.
