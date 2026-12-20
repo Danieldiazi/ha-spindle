@@ -231,7 +231,7 @@
         },
         "range": {
           "name": "Range",
-          "description": "Time range; «year» is the last 365 days."
+          "description": "Time range; «Last 365 days» is a rolling year."
         },
         "type": {
           "name": "Type",

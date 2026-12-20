@@ -165,5 +165,6 @@ def _keys(node, prefix=""):
 def test_translations_in_sync():
     strings = json.loads((COMPONENT / "strings.json").read_text())
     assert strings == json.loads((COMPONENT / "translations" / "en.json").read_text())
-    spanish = json.loads((COMPONENT / "translations" / "es.json").read_text())
-    assert _keys(strings) == _keys(spanish)
+    for language in ("es", "gl"):
+        translated = json.loads((COMPONENT / "translations" / f"{language}.json").read_text())
+        assert _keys(strings) == _keys(translated), language

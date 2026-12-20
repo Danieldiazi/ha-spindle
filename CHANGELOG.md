@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add a Galician translation (#15).
+
 - README (ES/EN): read-token setup for Spindle's docker-compose and a troubleshooting section (#14, screenshots pending).
 
 - CI: Ruff lint and format checks, a 95 % coverage gate, pip caching, GitHub Actions pinned to commit SHAs and Dependabot updates (#13).

@@ -1,0 +1,273 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Conectar con Spindle",
+        "data": {
+          "url": "URL",
+          "token": "Token de lectura (opcional)"
+        }
+      },
+      "users": {
+        "title": "Escoller usuarios",
+        "description": "Os datos de cada usuario escollido (que escoita e cando) gardaranse no historial de Home Assistant.",
+        "data": {
+          "mode": "Selección de usuarios"
+        }
+      },
+      "accounts": {
+        "title": "Escoller contas",
+        "data": {
+          "accounts": "Contas"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Actualizar o token de lectura de Spindle",
+        "description": "Spindle rexeitou o token de lectura actual. Introduce o valor de SPINDLE_READ_TOKEN do docker-compose de Spindle, ou déixao baleiro se o servidor xa non require autenticación.",
+        "data": {
+          "token": "Token de lectura"
+        }
+      },
+      "reconfigure": {
+        "title": "Cambiar o servidor de Spindle",
+        "description": "Consérvanse dispositivos, entidades, opcións e historial. Deixa o token baleiro para manter o actual.",
+        "data": {
+          "url": "URL",
+          "token": "Token de lectura (opcional)"
+        }
+      }
+    },
+    "error": {
+      "invalid_url": "Introduce unha URL HTTP ou HTTPS.",
+      "invalid_auth": "O servidor rexeitou o token de lectura. Revisa SPINDLE_READ_TOKEN no docker-compose de Spindle.",
+      "cannot_connect": "Non se pode conectar con Spindle. Revisa a URL e que o servidor sexa accesible desde Home Assistant.",
+      "unknown": "Resposta inesperada de Spindle.",
+      "missing_default": "Spindle non indica un usuario predeterminado. Escolle outro modo.",
+      "choose_accounts": "Selecciona polo menos unha conta dispoñible.",
+      "already_configured": "Outra entrada de Spindle xa usa esta URL."
+    },
+    "abort": {
+      "already_configured": "Este servidor xa está configurado.",
+      "reauth_successful": "Actualizouse o token de lectura.",
+      "reconfigure_successful": "Actualizouse o servidor de Spindle."
+    }
+  },
+  "selector": {
+    "mode": {
+      "options": {
+        "default": "Só o usuario predeterminado",
+        "selected": "Usuarios concretos",
+        "all": "Todos os usuarios actuais e futuros"
+      }
+    },
+    "range": {
+      "options": {
+        "7d": "Últimos 7 días",
+        "30d": "Últimos 30 días",
+        "90d": "Últimos 90 días",
+        "year": "Últimos 365 días",
+        "all": "Desde sempre"
+      }
+    },
+    "stat_type": {
+      "options": {
+        "totals": "Totais",
+        "tops": "Artistas, cancións e álbums máis escoitados",
+        "sessions": "Sesións",
+        "heatmap": "Mapa de calor"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "plays": {
+        "name": "Reproducións ({period})",
+        "unit_of_measurement": "reproducións"
+      },
+      "seconds": {
+        "name": "Tempo escoitado ({period})"
+      },
+      "artists": {
+        "name": "Artistas distintos ({period})",
+        "unit_of_measurement": "artistas"
+      },
+      "albums": {
+        "name": "Álbums distintos ({period})",
+        "unit_of_measurement": "álbums"
+      },
+      "last_track": {
+        "name": "Última canción"
+      },
+      "tracks": {
+        "name": "Cancións distintas ({period})",
+        "unit_of_measurement": "cancións"
+      },
+      "last_played_at": {
+        "name": "Última escoita"
+      },
+      "plays_all": {
+        "name": "Reproducións (total)",
+        "unit_of_measurement": "reproducións"
+      },
+      "seconds_all": {
+        "name": "Tempo escoitado (total)"
+      },
+      "artists_all": {
+        "name": "Artistas distintos (total)",
+        "unit_of_measurement": "artistas"
+      },
+      "albums_all": {
+        "name": "Álbums distintos (total)",
+        "unit_of_measurement": "álbums"
+      },
+      "tracks_all": {
+        "name": "Cancións distintas (total)",
+        "unit_of_measurement": "cancións"
+      },
+      "top_artist": {
+        "name": "Artista máis escoitado ({period})"
+      },
+      "top_artist_all": {
+        "name": "Artista máis escoitado (total)"
+      },
+      "top_track": {
+        "name": "Canción máis escoitada ({period})"
+      },
+      "top_track_all": {
+        "name": "Canción máis escoitada (total)"
+      },
+      "top_album": {
+        "name": "Álbum máis escoitado ({period})"
+      },
+      "top_album_all": {
+        "name": "Álbum máis escoitado (total)"
+      },
+      "peak_hour": {
+        "name": "Hora punta ({period})"
+      },
+      "peak_hour_all": {
+        "name": "Hora punta (total)"
+      },
+      "sessions_7d": {
+        "name": "Sesións (7d)",
+        "unit_of_measurement": "sesións"
+      },
+      "server_status": {
+        "name": "Estado do servidor",
+        "state": {
+          "ok": "Correcto",
+          "unreachable": "Sen resposta"
+        }
+      },
+      "last_update": {
+        "name": "Última actualización correcta"
+      }
+    },
+    "binary_sensor": {
+      "listening_now": {
+        "name": "Escoitando agora"
+      }
+    },
+    "event": {
+      "new_play": {
+        "name": "Nova escoita",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "new_play": "Nova escoita"
+            }
+          }
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opcións de Spindle",
+        "description": "Os datos de cada usuario escollido (que escoita e cando) gardaranse no historial de Home Assistant. Se quitas un usuario ou un rango, bórranse as súas entidades.",
+        "data": {
+          "mode": "Selección de usuarios",
+          "ranges": "Rangos",
+          "interval": "Intervalo de consulta",
+          "listening_threshold": "Limiar de «Escoitando agora»"
+        },
+        "data_description": {
+          "mode": "Só se consultan os usuarios escollidos aquí. Os usuarios novos só se engaden sós con «Todos os usuarios actuais e futuros».",
+          "ranges": "Cada rango crea os seus propios sensores. «Últimos 365 días» é un ano móbil, non o ano natural.",
+          "interval": "Cada canto se consulta Spindle. Mínimo 1 minuto.",
+          "listening_threshold": "Un usuario conta como «escoitando agora» se a súa última escoita é máis recente ca isto."
+        }
+      },
+      "accounts": {
+        "title": "Escoller contas",
+        "description": "Os usuarios que quites aquí perden o seu dispositivo, as súas entidades e o seu historial en Home Assistant.",
+        "data": {
+          "accounts": "Contas"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "O servidor rexeitou o token de lectura. Revisa SPINDLE_READ_TOKEN.",
+      "cannot_connect": "Non se pode conectar con Spindle. Comproba que o servidor está en marcha e é accesible desde Home Assistant.",
+      "unknown": "Resposta inesperada de Spindle.",
+      "missing_default": "Spindle non indica un usuario predeterminado. Escolle outro modo.",
+      "choose_accounts": "Selecciona polo menos unha conta dispoñible.",
+      "choose_ranges": "Selecciona polo menos un rango."
+    }
+  },
+  "services": {
+    "get_stats": {
+      "name": "Obter estatísticas",
+      "description": "Devolve as estatísticas de Spindle dun usuario autorizado como resposta, para scripts e modelos.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Servidor de Spindle",
+          "description": "A entrada de Spindle que se consulta."
+        },
+        "user": {
+          "name": "Usuario",
+          "description": "Usuario de Spindle. Ten que estar escollido nas opcións da integración."
+        },
+        "range": {
+          "name": "Rango",
+          "description": "Rango de tempo; «Últimos 365 días» é un ano móbil."
+        },
+        "type": {
+          "name": "Tipo",
+          "description": "Que devolver. As horas do mapa de calor van na hora local de Home Assistant."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "entry_not_found": {
+      "message": "Non se atopa a entrada de Spindle."
+    },
+    "entry_not_loaded": {
+      "message": "A entrada de Spindle non está cargada. Comproba que o servidor é accesible."
+    },
+    "user_not_authorised": {
+      "message": "O usuario {user} non está escollido nesta entrada de Spindle. Engádeo nas opcións da integración."
+    },
+    "auth_failed": {
+      "message": "Spindle rexeitou o token de lectura. Actualízao cando Home Assistant o pida."
+    },
+    "request_failed": {
+      "message": "Spindle non puido responder. Téntao máis tarde."
+    }
+  },
+  "issues": {
+    "new_user": {
+      "title": "Usuario novo en Spindle: {user}",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Activar {user}?",
+            "description": "Spindle ten un usuario novo, {user}. Non se consulta ata que o actives. Se o activas, Home Assistant gardará no seu historial que escoita {user} e cando. Para deixalo desactivado, ignora este aviso."
+          }
+        }
+      }
+    }
+  }
+}

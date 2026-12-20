@@ -231,7 +231,7 @@
         },
         "range": {
           "name": "Rango",
-          "description": "Rango de tiempo; «año» son los últimos 365 días."
+          "description": "Rango de tiempo; «Últimos 365 días» es un año móvil."
         },
         "type": {
           "name": "Tipo",
