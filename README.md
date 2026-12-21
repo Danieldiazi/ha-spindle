@@ -201,7 +201,7 @@ Compara los valores con los de Spindle para el mismo usuario y rango. Reproduce 
 
 ### Pruebas
 
-En Linux con una versión de Python compatible con el Home Assistant que quieras probar, crea un entorno virtual, instala `pytest-homeassistant-custom-component` y ejecuta `python -m pytest` en la raíz del proyecto. Las pruebas utilizan datos ficticios.
+En Linux, crea un entorno virtual con Python 3.14 (3.14.2 o posterior), instala las dependencias con `python -m pip install -r requirements-test.txt` y ejecuta `python -m pytest` en la raíz del proyecto. Las pruebas utilizan datos ficticios.
 
 ## English
 
@@ -402,4 +402,4 @@ Compare values against Spindle for the same user and period. Play a track and wa
 
 ### Tests
 
-On Linux with a Python version supported by the Home Assistant release under test, create a virtual environment, install `pytest-homeassistant-custom-component` and run `python -m pytest` from the repository root. Tests use synthetic data.
+On Linux, create a virtual environment with Python 3.14 (3.14.2 or newer), install the dependencies with `python -m pip install -r requirements-test.txt`, and run `python -m pytest` from the repository root. Tests use synthetic data.

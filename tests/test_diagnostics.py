@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.spindle.api import Play, SpindleApiClient, SpindleConnectionError, Totals, Users
 from custom_components.spindle.diagnostics import async_get_config_entry_diagnostics

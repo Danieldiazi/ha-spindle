@@ -5,7 +5,7 @@ from unittest.mock import patch
 
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
-from pytest_homeassistant_custom_component.common import MockConfigEntry, async_capture_events
+from pytest_homeassistant.common import MockConfigEntry, async_capture_events
 
 from custom_components.spindle.api import Play, SpindleApiClient, Totals, Users
 from custom_components.spindle.events import EVENT_NEW_PLAY, NewPlayTracker
