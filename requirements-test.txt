@@ -1,3 +1,4 @@
-pytest-homeassistant-custom-component
+# Use the harness's matching Bluetooth dependencies for its built-in fixtures.
+pytest-homeassistant[bluetooth]>=2026.12.3
 pytest-cov
 ruff

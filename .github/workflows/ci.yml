@@ -4,7 +4,7 @@ on:
   pull_request:
   schedule:
     # Weekly, to catch breaking changes in new Home Assistant releases (via the latest
-    # pytest-homeassistant-custom-component and hassfest from Home Assistant's dev branch).
+    # official pytest-homeassistant release, alongside the hassfest check).
     - cron: '17 5 * * 1'
 
 permissions:
