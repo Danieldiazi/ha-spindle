@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.6.1](https://github.com/Danieldiazi/ha-spindle/releases/tag/v0.6.1) · 2026-12-29
+
+- Spindle is now included in the default HACS catalog. Update Spanish and English installation instructions to search for Spindle directly in HACS / Marketplace, without adding a custom repository.
+- Retain manual installation options and update the documentation with a description of Spindle and generic examples.
+- CI: migrate tests to the official Home Assistant pytest harness.
+
 ## [0.6.0](https://github.com/Danieldiazi/ha-spindle/releases/tag/v0.6.0) · 2026-12-20
 
 - Add "Plays (today)" and "Listening time (today)" sensors per user. They reset at local midnight and use `total_increasing`, so statistics cards can show daily plays.
